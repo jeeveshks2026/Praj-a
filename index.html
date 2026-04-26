@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prajña — Political Intelligence Platform 1947–2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ DESIGN TOKENS ═══════════════ */
+:root {
+  --ink:    #FFFFFF;
+  --ink2:   #FFFFFF;
+  --ink3:   #FFFFFF;
+  --saffron:#FF5C00;
+  --saf2:   #FF8040;
+  --saf3:   rgba(255,92,0,.12);
+  --saf4:   rgba(255,92,0,.06);
+  --bone:   #1A1208;
+  --bone2:  #1A1208;
+  --bone3:  #1A1208;
+  --muted:  #7A6A58;
+  --muted2: #5A4E42;
+  --green:  #1A7A2E;
+  --red:    #B52020;
+  --blue:   #1A3A7A;
+  --gold:   #C8960C;
+  --serif:  'Cormorant Garant', Georgia, serif;
+  --mono:   'JetBrains Mono', 'Courier New', monospace;
+  --nav-h:  58px;
+  --easing: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  min-height: 100vh;
+  cursor: none;
+  overflow-x: hidden;
+}
+
+/* ─── CURSOR ─── */
+#cur { width:12px; height:12px; border:1.5px solid var(--saffron); border-radius:50%; position:fixed; pointer-events:none; z-index:9999; transition:transform .04s; }
+#cur2 { width:32px; height:32px; border:1px solid rgba(255,92,0,.3); border-radius:50%; position:fixed; pointer-events:none; z-index:9998; transition:transform .18s var(--easing); }
+
+/* ─── NAV ─── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  height:var(--nav-h);
+  background: rgba(10,7,4,.92);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255,92,0,.15);
+  display:flex; align-items:center; padding:0 32px; gap:0;
+}
+.nav-logo {
+  font-family:var(--serif); font-size:17px; font-weight:700;
+  color:var(--saffron); letter-spacing:.5px;
+  margin-right:28px; flex-shrink:0; cursor:none;
+}
+.nav-logo span { color:var(--bone); font-weight:300; font-style:italic; }
+.nav-list { display:flex; gap:0; list-style:none; flex:1; overflow-x:auto; }
+.nav-list li a {
+  display:block; padding:0 13px; height:var(--nav-h);
+  line-height:var(--nav-h); font-size:9px; letter-spacing:2px;
+  text-transform:uppercase; color:var(--muted); text-decoration:none;
+  border-bottom:2px solid transparent; transition:all .25s; cursor:none; white-space:nowrap;
+}
+.nav-list li a:hover { color:var(--bone); }
+.nav-list li a.active { color:var(--saffron); border-bottom-color:var(--saffron); }
+.nav-badge { font-size:8px; background:var(--saffron); color:var(--ink); padding:1px 5px; margin-left:5px; vertical-align:middle; }
+
+/* ─── PAGE SYSTEM ─── */
+.page { display:none; padding-top:var(--nav-h); min-height:100vh; animation:fadeIn .4s var(--easing); }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+/* ─── LAYOUT ─── */
+.wrap { padding:56px 52px; }
+.wrap-sm { padding:32px 52px; }
+.section-divider { height:1px; background:rgba(255,92,0,.1); margin:0 52px; }
+
+/* ─── TYPOGRAPHY ─── */
+.eyebrow {
+  font-size:9px; letter-spacing:4px; text-transform:uppercase;
+  color:var(--saffron); margin-bottom:12px;
+}
+.display {
+  font-family:var(--serif); font-size:clamp(44px,6vw,90px);
+  font-weight:600; line-height:.9; letter-spacing:-2px; margin-bottom:20px;
+}
+.display em { color:var(--saffron); font-style:italic; }
+.display .light { font-weight:300; }
+.subtitle { font-size:13px; line-height:1.85; color:var(--muted); max-width:620px; }
+
+.sec-tag { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--saffron); margin-bottom:8px; }
+.sec-head { font-family:var(--serif); font-size:clamp(24px,3vw,40px); font-weight:600; letter-spacing:-1px; margin-bottom:28px; line-height:1.1; }
+.sec-head em { font-style:italic; color:var(--saf2); }
+
+/* ─── GRID SYSTEM ─── */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:rgba(255,255,255,.04); }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:rgba(255,255,255,.04); }
+.g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(255,255,255,.04); }
+
+/* ─── DATA CARD ─── */
+.dc {
+  background:var(--ink2); padding:28px 24px;
+  transition:background .25s, border-color .25s; cursor:none;
+  border-left:2px solid transparent;
+}
+.dc:hover { background:rgba(255,92,0,.07); border-left-color:var(--saffron); }
+.dc-tag { font-size:8px; letter-spacing:2px; text-transform:uppercase; color:var(--saffron); margin-bottom:8px; }
+.dc-num { font-family:var(--serif); font-size:44px; font-weight:700; color:var(--saffron); line-height:1; display:block; margin-bottom:4px; }
+.dc-title { font-family:var(--serif); font-size:18px; font-weight:600; margin-bottom:8px; color:var(--bone); line-height:1.2; }
+.dc-body { font-size:11px; line-height:1.85; color:var(--muted); }
+.dc-footer { margin-top:14px; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); }
+
+/* ─── JARGON TOOLTIP ─── */
+.jargon {
+  color:var(--saf2); border-bottom:1px dashed rgba(255,128,64,.4);
+  cursor:none; position:relative;
+}
+.jargon::after {
+  content:attr(data-def);
+  position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%);
+  background:var(--ink3); border:1px solid rgba(255,92,0,.3);
+  color:var(--bone); font-size:10px; line-height:1.6; padding:10px 14px;
+  width:260px; white-space:normal; pointer-events:none;
+  opacity:0; transition:opacity .2s; z-index:500;
+  font-style:normal; font-family:var(--mono); letter-spacing:0;
+}
+.jargon:hover::after { opacity:1; }
+
+/* ─── TABLES ─── */
+.tbl { width:100%; border-collapse:collapse; }
+.tbl th {
+  font-size:8px; letter-spacing:2.5px; text-transform:uppercase; color:var(--saffron);
+  padding:12px 14px; text-align:left; border-bottom:1px solid rgba(255,92,0,.25);
+  background:var(--ink); position:sticky; top:var(--nav-h); z-index:10;
+}
+.tbl td {
+  padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.04);
+  color:var(--bone2); font-size:11.5px; vertical-align:middle; line-height:1.5;
+}
+.tbl tr:hover td { background:rgba(255,92,0,.05); }
+.tbl .t-big { font-family:var(--serif); font-size:20px; font-weight:700; color:var(--saffron); }
+.tbl .t-win { font-family:var(--serif); font-size:15px; font-weight:600; color:var(--bone); }
+.tbl .t-pos { color:#4CAF50; } .tbl .t-neg { color:#E53935; }
+
+/* ─── BAR COMPONENTS ─── */
+.btrack { height:4px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; margin-top:3px; }
+.bfill { height:100%; border-radius:2px; background:var(--saffron); transition:width 1.2s var(--easing); }
+.brow { display:flex; align-items:center; gap:12px; margin-bottom:9px; }
+.blbl { width:100px; font-size:10px; color:var(--muted); flex-shrink:0; }
+.bval { font-size:10px; color:var(--bone); width:38px; text-align:right; flex-shrink:0; }
+
+/* ─── ALERT BOXES ─── */
+.insight {
+  background:rgba(255,92,0,.06); border-left:2px solid var(--saffron);
+  padding:18px 20px; margin-bottom:16px;
+}
+.insight-tag { font-size:8px; letter-spacing:3px; text-transform:uppercase; color:var(--saffron); margin-bottom:6px; }
+.insight-text { font-size:12px; line-height:1.85; color:var(--bone2); }
+.insight.warn { border-left-color:var(--gold); background:rgba(200,150,12,.06); }
+.insight.warn .insight-tag { color:var(--gold); }
+
+/* ─── TIMELINE ─── */
+.tl { position:relative; padding-left:28px; }
+.tl::before { content:''; position:absolute; left:5px; top:0; bottom:0; width:1px; background:rgba(255,92,0,.2); }
+.tl-item { position:relative; margin-bottom:28px; }
+.tl-dot { position:absolute; left:-27px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--saffron); border:2px solid var(--ink); outline:1px solid var(--saffron); }
+.tl-year { font-size:8px; letter-spacing:2px; text-transform:uppercase; color:var(--saffron); margin-bottom:3px; }
+.tl-head { font-family:var(--serif); font-size:16px; font-weight:600; margin-bottom:5px; color:var(--bone); }
+.tl-text { font-size:11px; line-height:1.8; color:var(--muted); }
+
+/* ─── EXPANDABLE ─── */
+.exp-wrap { border-bottom:1px solid rgba(255,255,255,.06); }
+.exp-hd {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 24px; cursor:none; transition:background .25s;
+}
+.exp-hd:hover { background:rgba(255,92,0,.05); }
+.exp-toggle { width:22px; height:22px; border:1px solid rgba(255,92,0,.3); display:flex; align-items:center; justify-content:center; color:var(--saffron); font-size:16px; flex-shrink:0; transition:transform .3s; }
+.exp-bd { display:none; padding:0 24px 24px; }
+.exp-bd.open { display:block; }
+
+/* ─── PILL TAGS ─── */
+.pill { display:inline-block; font-size:8px; letter-spacing:1.5px; text-transform:uppercase; padding:3px 9px; border:1px solid rgba(255,92,0,.25); color:var(--saffron); margin:2px; }
+.pill-bone { border-color:rgba(255,255,255,.15); color:var(--muted); }
+
+/* ─── INTERACTIVE TOOL WRAPPER ─── */
+.tool-wrapper {
+  background:var(--ink2); border:1px solid rgba(255,92,0,.15); padding:36px;
+  margin-bottom:3px;
+}
+.tool-title { font-family:var(--serif); font-size:26px; font-weight:600; margin-bottom:6px; color:var(--bone); }
+.tool-sub { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:28px; }
+
+/* ─── COALITION BUILDER ─── */
+.coalition-grid { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:24px; }
+.party-chip {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:8px 14px; border:1px solid rgba(255,255,255,.1);
+  cursor:none; transition:all .22s; user-select:none; background:var(--ink3);
+}
+.party-chip:hover { border-color:rgba(255,92,0,.4); background:rgba(255,92,0,.08); }
+.party-chip.nda { border-color:#FF5C00; background:rgba(255,92,0,.12); }
+.party-chip.india { border-color:#1A7A2E; background:rgba(26,122,46,.12); }
+.party-chip.third { border-color:#C8960C; background:rgba(200,150,12,.12); }
+.chip-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.chip-name { font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--bone); }
+.chip-seats { font-family:var(--serif); font-size:14px; font-weight:700; color:var(--bone); }
+
+.coalition-scoreboard { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:rgba(255,255,255,.04); margin-bottom:20px; }
+.cscore { padding:20px 24px; background:var(--ink3); text-align:center; }
+.cscore-num { font-family:var(--serif); font-size:48px; font-weight:700; line-height:1; margin-bottom:4px; }
+.cscore-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+.majority-bar { height:8px; background:rgba(255,255,255,.06); border-radius:4px; overflow:hidden; position:relative; margin-bottom:8px; }
+.majority-bar::after { content:'272'; position:absolute; right:50%; top:-18px; font-size:9px; color:var(--saffron); letter-spacing:1px; }
+.majority-line { position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--saffron); opacity:.6; }
+
+/* ─── PSEPHOLOGY GLOSSARY ─── */
+.gloss-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:rgba(255,255,255,.04); }
+.gloss-card { padding:24px 20px; background:var(--ink2); cursor:none; transition:background .25s; }
+.gloss-card:hover { background:rgba(255,92,0,.07); }
+.gloss-term { font-family:var(--serif); font-size:17px; font-weight:600; color:var(--saffron); margin-bottom:6px; }
+.gloss-origin { font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted2); margin-bottom:10px; }
+.gloss-def { font-size:11px; line-height:1.85; color:var(--muted); }
+.gloss-india { font-size:11px; line-height:1.8; color:var(--bone2); margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,.06); }
+
+/* ─── SEAT SIMULATOR ─── */
+.sim-controls { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:28px; }
+.sim-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--saffron); margin-bottom:8px; }
+.sim-slider {
+  width:100%; height:4px; background:rgba(255,255,255,.1); border-radius:2px;
+  -webkit-appearance:none; cursor:none; outline:none;
+}
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+  background:var(--saffron); cursor:none; border:2px solid var(--ink);
+}
+.sim-value { font-family:var(--serif); font-size:32px; font-weight:700; color:var(--saffron); }
+.sim-results { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(255,255,255,.04); }
+.sim-r { padding:20px 16px; background:var(--ink3); text-align:center; }
+.sim-rnum { font-family:var(--serif); font-size:36px; font-weight:700; line-height:1; margin-bottom:4px; }
+.sim-rlbl { font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+
+/* ─── PM MATRIX ─── */
+.pm-matrix { overflow-x:auto; }
+.pm-row { display:flex; gap:0; border-bottom:1px solid rgba(255,255,255,.05); }
+.pm-row:first-child { border-top:1px solid rgba(255,92,0,.2); }
+.pm-name { width:160px; flex-shrink:0; padding:14px 16px; font-family:var(--serif); font-size:14px; font-weight:600; color:var(--bone); border-right:1px solid rgba(255,255,255,.04); display:flex; align-items:center; }
+.pm-score { flex:1; padding:10px 8px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; border-right:1px solid rgba(255,255,255,.03); }
+.pm-dot-row { display:flex; gap:3px; }
+.pm-dot { width:7px; height:7px; border-radius:50%; }
+.pm-dim { font-size:8px; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); text-align:center; }
+
+/* ─── VOLATILITY CHART ─── */
+.vol-chart { display:flex; align-items:flex-end; gap:3px; height:100px; padding:0 4px; }
+.vol-bar { flex:1; border-radius:2px 2px 0 0; min-width:6px; transition:height 1s var(--easing); cursor:none; position:relative; }
+.vol-bar:hover::after { content:attr(data-tip); position:absolute; bottom:calc(100%+4px); left:50%; transform:translateX(-50%); background:var(--ink3); border:1px solid rgba(255,92,0,.3); color:var(--bone); font-size:9px; padding:5px 8px; white-space:nowrap; z-index:10; }
+.vol-year { font-size:8px; color:var(--muted); text-align:center; margin-top:4px; }
+
+/* ─── HERO SPECIFIC ─── */
+.hero-page { min-height:100vh; display:flex; flex-direction:column; justify-content:flex-end; padding:0 52px 60px; position:relative; overflow:hidden; }
+.hero-bg {
+  position:absolute; inset:0; z-index:0;
+  background: radial-gradient(ellipse at 20% 60%, rgba(255,92,0,.07) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(255,92,0,.04) 0%, transparent 50%),
+              linear-gradient(180deg, var(--ink) 0%, var(--ink2) 100%);
+}
+.hero-grain {
+  position:absolute; inset:0; z-index:1; opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:128px;
+}
+.hero-content { position:relative; z-index:2; }
+.hero-kicker {
+  font-size:9px; letter-spacing:5px; text-transform:uppercase; color:var(--saffron);
+  margin-bottom:20px; display:flex; align-items:center; gap:12px;
+}
+.hero-kicker::before { content:''; display:inline-block; width:32px; height:1px; background:var(--saffron); }
+.hero-stats-row {
+  display:flex; gap:40px; flex-wrap:wrap; margin-top:40px;
+  padding-top:32px; border-top:1px solid rgba(255,92,0,.15);
+}
+.hero-stat { }
+.hero-stat-n { font-family:var(--serif); font-size:36px; font-weight:700; color:var(--saffron); display:block; line-height:1; }
+.hero-stat-l { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+
+/* ─── NAV CARDS ─── */
+.nav-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:rgba(255,255,255,.04); margin-top:1px; }
+.nc {
+  background:var(--ink2); padding:36px 28px; cursor:none;
+  transition:all .3s var(--easing); border-bottom:2px solid transparent;
+}
+.nc:hover { background:rgba(255,92,0,.07); border-bottom-color:var(--saffron); }
+.nc-n { font-family:var(--serif); font-size:56px; font-weight:700; color:rgba(255,92,0,.12); line-height:1; margin-bottom:12px; }
+.nc-title { font-family:var(--serif); font-size:21px; font-weight:600; margin-bottom:8px; color:var(--bone); }
+.nc-desc { font-size:10px; line-height:1.8; color:var(--muted); }
+.nc-arr { font-size:20px; color:var(--saffron); margin-top:16px; display:block; }
+
+/* ─── LIVE TICKER ─── */
+.ticker-wrap { background:var(--ink3); border-top:1px solid rgba(255,92,0,.15); border-bottom:1px solid rgba(255,92,0,.15); padding:8px 52px; overflow:hidden; position:relative; display:flex; align-items:center; gap:16px; }
+.ticker-label { font-size:8px; letter-spacing:3px; text-transform:uppercase; color:var(--saffron); flex-shrink:0; background:var(--saffron); color:var(--ink); padding:3px 8px; }
+.ticker-content { display:flex; gap:40px; animation:scroll 40s linear infinite; }
+.ticker-content span { font-size:10px; letter-spacing:1px; color:var(--muted); white-space:nowrap; }
+.ticker-content span::before { content:'● '; color:var(--saffron); }
+@keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ─── SCORE BAR ─── */
+.score-bar { display:flex; height:3px; width:100%; border-radius:2px; overflow:hidden; margin-top:8px; gap:1px; }
+.sb-seg { height:100%; border-radius:1px; transition:flex .8s var(--easing); }
+
+/* ─── FOOTER ─── */
+footer {
+  padding:28px 52px; border-top:1px solid rgba(255,92,0,.1);
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:9px; color:var(--muted2); letter-spacing:1px; background:var(--ink);
+}
+
+/* ─── IDEOLOGICAL QUADRANT ─── */
+.quadrant-wrap { position:relative; width:100%; padding-bottom:60%; border:1px solid rgba(255,255,255,.06); overflow:hidden; background:var(--ink2); }
+.quad-axis-h { position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(255,255,255,.08); }
+.quad-axis-v { position:absolute; top:0; bottom:0; left:50%; width:1px; background:rgba(255,255,255,.08); }
+.quad-label { position:absolute; font-size:8px; letter-spacing:2px; text-transform:uppercase; color:var(--muted2); }
+.quad-dot { position:absolute; width:10px; height:10px; border-radius:50%; transform:translate(-50%,-50%); cursor:none; transition:transform .2s; }
+.quad-dot:hover { transform:translate(-50%,-50%) scale(1.8); }
+.quad-dot::after { content:attr(data-party); position:absolute; top:14px; left:50%; transform:translateX(-50%); font-size:9px; color:var(--bone); background:rgba(10,7,4,.9); padding:3px 7px; white-space:nowrap; opacity:0; transition:opacity .2s; z-index:10; border:1px solid rgba(255,92,0,.2); }
+.quad-dot:hover::after { opacity:1; }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .g3,.g4,.nav-cards{grid-template-columns:1fr 1fr;}
+  .wrap,.wrap-sm,.hero-page{padding-left:20px;padding-right:20px;}
+  nav{padding:0 16px;}
+  .display{letter-spacing:-1px;}
+  .sim-controls,.gloss-grid{grid-template-columns:1fr;}
+  .g2{grid-template-columns:1fr;}
+  .coalition-scoreboard{grid-template-columns:1fr;}
+}
+@media(max-width:580px){
+  .g2,.g3,.g4,.nav-cards{grid-template-columns:1fr;}
+  .sim-results{grid-template-columns:1fr 1fr;}
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:var(--ink2);}
+::-webkit-scrollbar-thumb{background:var(--saffron);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-logo" onclick="goPage('home')">Prajña </span></div>
+  <ul class="nav-list">
+    <li><a href="#" id="nl-home"    onclick="goPage('home')">Overview</a></li>
+    <li><a href="#" id="nl-ge"      onclick="goPage('ge')">Elections</a></li>
+    <li><a href="#" id="nl-parties" onclick="goPage('parties')">Parties</a></li>
+    <li><a href="#" id="nl-states"  onclick="goPage('states')">States</a></li>
+    <li><a href="#" id="nl-caste"   onclick="goPage('caste')">Caste Atlas</a></li>
+    <li><a href="#" id="nl-eras"    onclick="goPage('eras')">Political Eras</a></li>
+    <li><a href="#" id="nl-tools"   onclick="goPage('tools')">Strategy Tools <span class="nav-badge">LIVE</span></a></li>
+    <li><a href="#" id="nl-glossary" onclick="goPage('glossary')">Psephology</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HOME PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero-page">
+    <div class="hero-bg"></div>
+    <div class="hero-grain"></div>
+    <div class="hero-content">
+      <div class="hero-kicker">Political Intelligence Platform · 1947–2026</div>
+      <div class="display" style="font-size:clamp(52px,7.5vw,112px);">
+        India's<br><em>Democracy</em><br><span class="light">Dissected</span>
+      </div>
+      <p class="subtitle" style="font-size:14px;">
+        An <span class="jargon" data-def="The systematic analysis of elections, voting behaviour, and political trends using statistical and sociological methods.">psephological</span> and
+        <span class="jargon" data-def="Political sociology examines how social structures — class, caste, religion, ethnicity — shape political behaviour, party systems, and state formation.">political-sociological</span>
+        deep-dive into the world's largest democracy. 18 general elections. 500+ assembly contests. Every
+        <span class="jargon" data-def="Electoral cleavage: a persistent social division (caste, religion, class, region) that structures partisan competition. Lipset-Rokkan identified four historic cleavages in Europe; India has at least seven.">cleavage</span>,
+        every <span class="jargon" data-def="A coalition where parties with significant policy differences cooperate purely for electoral gain, with no shared programmatic vision.">marriage of convenience</span>,
+        every <span class="jargon" data-def="Electoral volatility: the net percentage of votes switching between parties between elections. High Pedersen Index = unstable electorate. India's volatility is among the world's highest.">Pedersen Index</span> surge.
+        Built for the strategist who operates at the frontier.
+      </p>
+      <div class="hero-stats-row">
+        <div class="hero-stat"><span class="hero-stat-n">18</span><span class="hero-stat-l">Lok Sabha Elections</span></div>
+        <div class="hero-stat"><span class="hero-stat-n">960M</span><span class="hero-stat-l">Registered Voters</span></div>
+        <div class="hero-stat"><span class="hero-stat-n">7</span><span class="hero-stat-l">Political Eras</span></div>
+        <div class="hero-stat"><span class="hero-stat-n">2,800+</span><span class="hero-stat-l">Registered Parties</span></div>
+        <div class="hero-stat"><span class="hero-stat-n">6</span><span class="hero-stat-l">Primary Cleavages</span></div>
+        <div class="hero-stat"><span class="hero-stat-n">47.8%</span><span class="hero-stat-l">Peak Vote Share (INC 1957)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ticker -->
+  <div class="ticker-wrap">
+    <span class="ticker-label">LIVE INTEL</span>
+    <div class="ticker-content">
+      <span>2024 LS: BJP 240, INC 99, SP 37, TMC 29 · NDA 293, INDIA 233</span>
+      <span>Bihar 2025: NDA ~130 · Nitish Kumar's 5th term</span>
+      <span>WB, TN, Kerala, Assam elections due Apr–May 2026</span>
+      <span>Delhi Feb 2025: BJP 48, AAP 22 · AAP decade ends</span>
+      <span>Haryana Oct 2024: BJP 48 shock win · all polls predicted INC</span>
+      <span>Maharashtra Nov 2024: Mahayuti 230/288 · MVA routed</span>
+      <span>2024 LS: BJP 240, INC 99, SP 37, TMC 29 · NDA 293, INDIA 233</span>
+      <span>Bihar 2025: NDA ~130 · Nitish Kumar's 5th term</span>
+      <span>WB, TN, Kerala, Assam elections due Apr–May 2026</span>
+      <span>Delhi Feb 2025: BJP 48, AAP 22 · AAP decade ends</span>
+    </div>
+  </div>
+
+  <!-- current parliament snapshot -->
+  <div class="wrap">
+    <div class="sec-tag">18th Lok Sabha · June 2024</div>
+    <div class="sec-head">Parliamentary <em>Arithmetic</em></div>
+    <div class="g2" style="margin-bottom:24px;">
+      <div style="background:var(--ink2);padding:32px;">
+        <div class="insight">
+          <div class="insight-tag">Strategic Reading</div>
+          <div class="insight-text">
+            The 2024 result represents a <span class="jargon" data-def="Structural deconsolidation: the weakening of a previously dominant party's organisational and ideological hold, leading to increased electoral competition and fragmentation.">structural deconsolidation</span> of BJP's 2019 
+            <span class="jargon" data-def="Dominant party system (Sartori): a party system where one party regularly wins large majorities but genuine opposition exists. Distinguished from a one-party state.">dominant party</span> status. 
+            The <span class="jargon" data-def="Duverger's Law: in first-past-the-post systems, electoral pressures tend toward two-party competition at the constituency level. India defies this nationally due to regional parties but demonstrates it at the state level.">Duvergerian pressure</span> that 
+            should consolidate votes toward BJP was counteracted by the INDIA bloc's 
+            <span class="jargon" data-def="Seat adjustment: coalition partners agreeing not to contest against each other in specific constituencies, maximising joint vote efficiency under FPTP. The mathematical opposite of vote-splitting.">seat adjustment</span> strategy, 
+            particularly in UP where the SP-INC combination achieved a 
+            <span class="jargon" data-def="Vote-to-seat conversion: the ratio between a party's vote share and its seat share. FPTP systems create massive disparities — BJP's 36.6% vote yielded 44% seats, while BSP's 1.8% yielded 0% seats.">conversion efficiency</span> that devastated BJP.
+          </div>
+        </div>
+        <div style="max-width:500px;margin-top:20px;">
+          <div class="brow"><span class="blbl">BJP</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:44%;background:#FF5C00"></div></div></div><span class="bval" style="color:#FF5C00">240</span></div>
+          <div class="brow"><span class="blbl">INC</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:18%;background:#00A651"></div></div></div><span class="bval" style="color:#00A651">99</span></div>
+          <div class="brow"><span class="blbl">SP</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:7%;background:#E53935"></div></div></div><span class="bval" style="color:#E53935">37</span></div>
+          <div class="brow"><span class="blbl">TMC</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:5%;background:#0288D1"></div></div></div><span class="bval" style="color:#0288D1">29</span></div>
+          <div class="brow"><span class="blbl">TDP</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:3%;background:#4CAF50"></div></div></div><span class="bval">16</span></div>
+          <div class="brow"><span class="blbl">JDU</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:2.2%;background:#2196F3"></div></div></div><span class="bval">12</span></div>
+          <div class="brow"><span class="blbl">CPI(M)+left</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:1.5%;background:#B71C1C"></div></div></div><span class="bval">8</span></div>
+          <div class="brow"><span class="blbl">Others</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:18%;background:rgba(255,255,255,.2)"></div></div></div><span class="bval">102</span></div>
+        </div>
+      </div>
+      <div style="background:var(--ink2);padding:32px;">
+        <div class="sec-tag" style="margin-bottom:16px;">Coalition Mathematics</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.04);margin-bottom:20px;">
+          <div style="background:var(--ink3);padding:24px;text-align:center;">
+            <div style="font-family:var(--serif);font-size:56px;font-weight:700;color:#FF5C00;line-height:1">293</div>
+            <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:6px">NDA · Surplus +21</div>
+          </div>
+          <div style="background:var(--ink3);padding:24px;text-align:center;">
+            <div style="font-family:var(--serif);font-size:56px;font-weight:700;color:#00A651;line-height:1">233</div>
+            <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:6px">INDIA · Deficit −39</div>
+          </div>
+        </div>
+        <div class="insight warn">
+          <div class="insight-tag">Coalition Theory Alert</div>
+          <div class="insight-text">NDA operates as a <span class="jargon" data-def="Minimum winning coalition (Riker): a coalition just large enough to win, maximising each member's power and policy payoffs. Oversized coalitions distribute payoffs too thin.">minimum winning coalition</span> with high 
+          <span class="jargon" data-def="Coalition pivotality: a party is pivotal if its withdrawal transforms the coalition from winning to losing. TDP (16) and JDU (12) are both pivotal — either can bring down the government.">pivotality</span> of TDP and JDU. 
+          Under <span class="jargon" data-def="Shapley-Shubik Power Index: a measure of voting power in weighted voting games. A player with high Shapley value has disproportionate influence relative to their seat share.">Shapley-Shubik logic</span>, 
+          Chandrababu Naidu and Nitish Kumar wield power far exceeding their 5% seat share.</div>
+        </div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.85;margin-top:12px;">
+          <strong style="color:var(--bone)">Key Numbers:</strong> Majority threshold: 272. BJP shortfall: 32 seats. 
+          TDP+JDU alone: 28 seats. If either withdraws support, BJP needs to find replacements immediately. 
+          This creates <span class="jargon" data-def="Blackmail potential: a party's ability to credibly threaten to leave a coalition, forcing concessions. Even small parties gain blackmail potential if they are pivotal to the majority.">blackmail potential</span> 
+          for both regional allies.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation cards -->
+  <div class="nav-cards">
+    <div class="nc" onclick="goPage('ge')"><div class="nc-n">01</div><div class="nc-title">Elections 1951–2024</div><div class="nc-desc">Complete psephological record of all 18 Lok Sabha elections. Volatility indices, swing analysis, seat-vote disproportionality, PM profiles.</div><span class="nc-arr">→</span></div>
+    <div class="nc" onclick="goPage('parties')"><div class="nc-n">02</div><div class="nc-title">Party System Analysis</div><div class="nc-desc">From Congress's dominant party system to BJP's majoritarian wave. Catch-all parties, cleavage representation, organisational sociology.</div><span class="nc-arr">→</span></div>
+    <div class="nc" onclick="goPage('states')"><div class="nc-n">03</div><div class="nc-title">State-Level Politics</div><div class="nc-desc">Subnational electoral dynamics, party system nationalisation scores, regional cleavages, CM tenure analysis, 2026 battlegrounds.</div><span class="nc-arr">→</span></div>
+    <div class="nc" onclick="goPage('caste')"><div class="nc-n">04</div><div class="nc-title">Caste & Social Cleavages</div><div class="nc-desc">Mandal's revolution, Dalit subaltern politics, Hindu nationalist consolidation, sub-caste fragmentation, 2024 community-level voting data.</div><span class="nc-arr">→</span></div>
+    <div class="nc" onclick="goPage('eras')"><div class="nc-n">05</div><div class="nc-title">Seven Political Eras</div><div class="nc-desc">From Nehruvian socialist consensus to BJP's competitive authoritarianism. Legitimacy cycles, regime theory, ideological transformation.</div><span class="nc-arr">→</span></div>
+    <div class="nc" onclick="goPage('tools')"><div class="nc-n">06</div><div class="nc-title">Strategy Lab</div><div class="nc-desc">Coalition builder, seat simulator, caste calculator, volatility tracker. Live tools for scenario planning and electoral forecasting.</div><span class="nc-arr">→</span></div>
+  </div>
+
+  <footer>
+    <div>Prajña · Political Intelligence Platform · 2026</div>
+    <div>Sources: ECI · CSDS-Lokniti · ADR India · Bihar Caste Survey · Census 2011</div>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     ELECTIONS PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-ge">
+  <div style="padding:80px 52px 48px;background:var(--ink2);border-bottom:1px solid rgba(255,92,0,.1);">
+    <div class="eyebrow">1951 — 2024 · 18 General Elections</div>
+    <div class="display">Electoral<br><em>History</em></div>
+    <p class="subtitle">From the world's first mass franchise experiment in 1951-52 to the 2024 mandate that ended BJP's 
+    <span class="jargon" data-def="Dominant party system: Giovanni Sartori's typology where one party wins repeated majorities but opposition is not suppressed. India under Congress 1951-89, BJP 2014-24 approximates this.">dominant party</span> phase. 
+    The complete <span class="jargon" data-def="Electoral psephology: the study of elections and voting using statistical, sociological and polling data. Coined by R.B. McCallum at Oxford in 1945.">psephological</span> record with 
+    <span class="jargon" data-def="Pedersen Index: the sum of absolute changes in party vote shares divided by two, measuring inter-election volatility. India's average is ~20, among the world's highest for established democracies.">Pedersen volatility</span> analysis.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="g4" style="margin-bottom:36px;">
+      <div class="dc"><div class="dc-tag">Most decisive</div><span class="dc-num">312</span><div class="dc-title">BJP's UP 2017</div><div class="dc-body">Largest assembly majority in UP since 1985. 77% seat share on 39.7% votes — maximum FPTP disproportionality.</div></div>
+      <div class="dc"><div class="dc-tag">Highest mandate</div><span class="dc-num">404</span><div class="dc-title">INC 1984</div><div class="dc-body">49.1% vote share → 74.4% seat share. Sympathy vote after Indira assassination. Rajiv Gandhi era.</div></div>
+      <div class="dc"><div class="dc-tag">Greatest collapse</div><span class="dc-num">−258</span><div class="dc-title">INC: 1984→2014</div><div class="dc-body">Lost 258 seats over 30 years. Structural decomposition of the Congress system — the most dramatic peacetime political collapse in democratic history.</div></div>
+      <div class="dc"><div class="dc-tag">Biggest swing</div><span class="dc-num">+166</span><div class="dc-title">BJP: 2009→2014</div><div class="dc-body">From 116 to 282 seats in one election. No comparable single-election surge in any major democracy.</div></div>
+    </div>
+
+    <div class="sec-tag">Complete Record with Analysis</div>
+    <div class="sec-head">All 18 Lok Sabha Elections</div>
+    <div style="overflow-x:auto;">
+    <table class="tbl">
+      <thead><tr><th>Year</th><th>Winner/PM</th><th>Seats</th><th>Vote %</th><th>Turnout</th><th>Pedersen Index</th><th>FPTP Bonus</th><th>Strategic Analysis</th></tr></thead>
+      <tbody>
+        <tr><td class="t-big">1951</td><td class="t-win">INC · Nehru</td><td>364/489</td><td>45.7%</td><td>45.7%</td><td>—</td><td>+29%</td><td>Baseline. Congress as <span class="jargon" data-def="Congress system: Rajni Kothari's concept of Congress as a consensus party encompassing the entire ideological spectrum. It governed through cooption, not competition.">Congress system</span>. Opposition fragmented.</td></tr>
+        <tr><td class="t-big">1957</td><td class="t-win">INC · Nehru</td><td>371/494</td><td>47.8%</td><td>47.7%</td><td>8.2</td><td>+27.3%</td><td>Peak Congress hegemony. Kerala elected world's first communist govt (EMS Namboodiripad) simultaneously.</td></tr>
+        <tr><td class="t-big">1962</td><td class="t-win">INC · Nehru</td><td>361/494</td><td>44.7%</td><td>55.4%</td><td>6.1</td><td>+28.3%</td><td>China War shadow. Congress still dominant. <span class="jargon" data-def="Critical juncture: a historical moment where decisions lock in long-term institutional paths. The 1962 defeat was a critical juncture for India's defence policy.">Critical juncture</span>: defence modernisation begins.</td></tr>
+        <tr><td class="t-big">1967</td><td class="t-win">INC · Indira</td><td>283/520</td><td>40.8%</td><td>61.3%</td><td>14.4</td><td>+13.6%</td><td><span class="jargon" data-def="Fourth General Election was India's first genuinely competitive election. Regional parties won state governments. The Congress 'Congress system' began fragmenting — Electorally, the beginning of multi-party competition.">Congress system begins fracturing</span>. Regional parties win 8 state govts. First real multi-party moment.</td></tr>
+        <tr><td class="t-big">1971</td><td class="t-win">INC(R) · Indira</td><td>352/518</td><td>43.7%</td><td>55.3%</td><td>17.8</td><td>+24.3%</td><td>First <span class="jargon" data-def="Candidate-centred election: voters choose based on the individual candidate or leader, not party. Indira's 'Garibi Hatao' campaign was India's first truly personalised national election.">candidate-centred</span> national election. "Garibi Hatao" vs Syndicate's "Indira Hatao." Personalisation of Indian politics begins.</td></tr>
+        <tr><td class="t-big">1977</td><td class="t-win">Janata · Desai</td><td>295/542</td><td>41.3%</td><td>60.5%</td><td>24.6</td><td>+12.4%</td><td>Post-Emergency <span class="jargon" data-def="Retrospective voting: voters punish incumbent for past performance rather than choosing based on future promises. The 1977 election is India's purest retrospective mandate — punishing Emergency authoritarianism.">retrospective voting</span> in purest form. India punished Emergency decisively. Democracy's resilience proven.</td></tr>
+        <tr><td class="t-big">1980</td><td class="t-win">INC(I) · Indira</td><td>353/542</td><td>42.7%</td><td>57.0%</td><td>21.3</td><td>+22.7%</td><td>Janata <span class="jargon" data-def="Government instability: India's first non-Congress government collapsed due to internal contradictions — the RSS-affiliated BJS members (future BJP) were incompatible with socialist and peasant parties.">coalition collapse</span>. Indira's competence argument wins. "Choose a government that works."</td></tr>
+        <tr><td class="t-big">1984</td><td class="t-win">INC · Rajiv</td><td>404/542</td><td>49.1%</td><td>64.1%</td><td>19.8</td><td>+25.2%</td><td><span class="jargon" data-def="Valence election: a contest decided by a single dominant theme (competence, crisis, sympathy) rather than policy differences. The 1984 election was pure valence — sympathy after Indira's assassination.">Valence election</span> par excellence. Sympathy wave. BJP's historic low (2 seats). FPTP worked maximally against BSP, left.</td></tr>
+        <tr><td class="t-big">1989</td><td class="t-win">JD · VP Singh</td><td>143/543</td><td>39.5%</td><td>62.0%</td><td>22.4</td><td>—</td><td>First <span class="jargon" data-def="Hung parliament: no single party wins a majority. India's first was 1989. Necessitates coalition formation and is increasingly common under FPTP as party systems fragment.">hung parliament</span>. BJP 85 — Babri agitation beginning. Anti-corruption as primary cleavage (Bofors).</td></tr>
+        <tr><td class="t-big">1991</td><td class="t-win">INC · Rao</td><td>244/543</td><td>36.5%</td><td>56.7%</td><td>18.9</td><td>—</td><td>Rajiv assassination mid-poll. Sympathy + Rao's minority govt. <span class="jargon" data-def="Structural adjustment: IMF/World Bank-mandated economic reforms including liberalisation, privatisation, deregulation. India's 1991 LPG reforms were partial structural adjustment — initiated under crisis but sustained by political will.">Structural adjustment</span> 1991 — India's economic transformation under external compulsion.</td></tr>
+        <tr><td class="t-big">1996</td><td class="t-win">BJP/UF govt</td><td>161/543</td><td>20.3%</td><td>58.1%</td><td>16.3</td><td>—</td><td><span class="jargon" data-def="Coalition era: 1996-2014 India had no single-party government. Coalitions became the new normal — necessitating consociational bargaining, portfolio allocation, and minimum programme formation.">Coalition era begins</span>. BJP largest but no majority. United Front's <span class="jargon" data-def="Third-force politics: a political strategy where smaller parties refuse to align with either major bloc, leveraging their pivotality to extract maximum policy concessions and portfolios.">third-force strategy</span>.</td></tr>
+        <tr><td class="t-big">1998</td><td class="t-win">NDA · Vajpayee</td><td>182/543</td><td>25.6%</td><td>62.0%</td><td>12.8</td><td>—</td><td>Pokhran-II nuclear tests. <span class="jargon" data-def="Rally-round-the-flag: domestic unity surge following a national security event. India's nuclear tests generated massive public approval, with Vajpayee's ratings surging.">Rally-round-the-flag</span> effect. AIADMK's withdrawal collapses govt in 13 months — pivotality theory validated.</td></tr>
+        <tr><td class="t-big">1999</td><td class="t-win">NDA · Vajpayee</td><td>182/543</td><td>23.8%</td><td>59.7%</td><td>8.4</td><td>—</td><td>Post-Kargil mandate. India's most stable coalition (1999-2004). Vajpayee's <span class="jargon" data-def="Consociationalism: elite-level power sharing across social divisions. Vajpayee's NDA managed Hindu nationalist ideology and coalition partners from diverse regions/communities — a form of elite accommodation.">consociational governance</span> with 24 parties.</td></tr>
+        <tr><td class="t-big">2004</td><td class="t-win">UPA · Manmohan</td><td>222/543</td><td>26.5%</td><td>58.1%</td><td>16.7</td><td>—</td><td>"India Shining" — <span class="jargon" data-def="Relative deprivation theory: grievance arises not from absolute poverty but from gap between expectations and reality. India Shining created relative deprivation for rural voters who saw urban prosperity but didn't share it.">relative deprivation</span> of rural India. Urban-rural cleavage decisive. Congress+Left partnership: programmatic policy (MGNREGA, RTI).</td></tr>
+        <tr><td class="t-big">2009</td><td class="t-win">UPA · Manmohan</td><td>262/543</td><td>28.6%</td><td>58.2%</td><td>11.2</td><td>—</td><td>UPA strengthened — left coalition no longer needed. <span class="jargon" data-def="Economic voting: citizens reward/punish government based on economic conditions. UPA-I's 8% growth + MGNREGA + RTI created positive economic voting conditions.">Economic voting</span> rewards growth + welfare. BJP at nadir (116).</td></tr>
+        <tr><td class="t-big">2014</td><td class="t-win">BJP · Modi</td><td style="color:#FF5C00;font-weight:700">282/543</td><td>31.0%</td><td>66.4%</td><td>22.8</td><td>+20.9%</td><td>Maximum FPTP bonus. Anti-incumbency + Modi's <span class="jargon" data-def="Valence politics: competition based on commonly desired goals (competence, anti-corruption, development) rather than ideological positions. Modi's 2014 campaign was textbook valence — 'development' as universal appeal.">valence politics</span>. Congress at historic low (44). New <span class="jargon" data-def="Party system format: Sartori's classification by number of relevant parties. India shifted from limited pluralism (4-5 parties) to majoritarian format momentarily in 2014.">party system format</span> briefly.</td></tr>
+        <tr><td class="t-big">2019</td><td class="t-win">BJP · Modi</td><td style="color:#FF5C00;font-weight:700">303/543</td><td>37.4%</td><td>67.4%</td><td>9.6</td><td>+18.5%</td><td>Pulwama-Balakot <span class="jargon" data-def="Security issue ownership: the electoral advantage a party gains from being seen as strong on national security. BJP's security ownership was near-absolute in 2019 — opposition couldn't challenge without appearing anti-national.">security issue ownership</span>. Highest BJP vote share ever. INC 52. Hindutva at peak electoral efficiency.</td></tr>
+        <tr><td class="t-big">2024</td><td class="t-win" style="color:#FF5C00">BJP · Modi III</td><td>240/543</td><td>36.6%</td><td>65.8%</td><td>14.3</td><td>+3.3%</td><td><span class="jargon" data-def="Electoral decompression: when a dominant party's monopoly on a political space is challenged, releasing suppressed opposition votes. 2024 saw Congress's Constitution narrative decompress the anti-BJP vote.">Electoral decompression</span>. INDIA bloc's 
+          <span class="jargon" data-def="Seat adjustment (electoral) reduces the Duvergerian split of opposition votes. SP+INC in UP prevented BJP victories in ~30 seats where combined votes exceeded BJP's.">seat adjustment</span> worked in UP. 
+          <span class="jargon" data-def="Salient issue activation: strategically making a latent issue (like Constitution/reservation threats) electorally salient. INDIA bloc activated the Constitution/Ambedkar cleavage among Dalits.">Constitution salience</span> drove Dalit swing. First coalition BJP govt.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+  <div class="wrap">
+    <div class="sec-tag">Structural Analysis</div>
+    <div class="sec-head">The <em>Disproportionality Problem</em></div>
+    <div class="g2">
+      <div class="insight">
+        <div class="insight-tag">FPTP & Gallagher Index</div>
+        <div class="insight-text">
+          India's <span class="jargon" data-def="First-Past-the-Post (FPTP): the winner in each constituency is the candidate with the most votes, regardless of share. Also called single-member plurality. India inherited FPTP from Britain. Tends to exaggerate majorities.">FPTP</span> system creates massive 
+          <span class="jargon" data-def="Gallagher Index (Least Squares Index): measures proportionality between votes and seats. A score of 0 = perfect proportionality, 100 = complete disproportionality. India typically scores 8-18, UK scores 14-20.">Gallagher disproportionality</span>. 
+          In 2014, BJP won 31% of votes but 52% of seats — a bonus of 21 percentage points. 
+          BSP won 4.1% of votes but 0.9% of seats. Under 
+          <span class="jargon" data-def="Proportional Representation (PR): seats are allocated proportionally to vote share. Under PR, BSP's 4.1% in 2014 would have given them ~22 seats instead of 2. India's Dalit parties would be far stronger.">proportional representation</span>, 
+          the party system would look radically different — BSP, CPI(M), and regional parties would be far stronger.
+        </div>
+      </div>
+      <div class="insight warn">
+        <div class="insight-tag">Median Voter Theory</div>
+        <div class="insight-text">
+          <span class="jargon" data-def="Median voter theorem (Downs): in a two-party system, both parties converge toward the preferences of the median voter. In multi-party systems, this breaks down — parties occupy niche positions to maximise their specific coalition.">Downsian convergence</span> 
+          predicts parties should move toward India's ideological median. Instead, 
+          India shows <span class="jargon" data-def="Spatial divergence: parties move away from the centre to mobilise identity groups. BJP moved right on Hindutva not to capture medians but to motivate Hindu base turnout. Identity politics defeats spatial models.">spatial divergence</span> — 
+          BJP moved harder right on Hindutva in 2019 while Congress moved left-of-centre. 
+          Identity politics, not policy proximity, drives Indian electoral behaviour. 
+          <span class="jargon" data-def="Michigan model of voting: partisan identification, shaped by family and community, is the dominant predictor of vote choice. In India, caste identity performs the same function as partisan ID in the US — a stable 'standing decision.'">Caste as partisan identity</span> 
+          creates stable vote banks that defy Downsian logic.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-top:0">
+    <div class="sec-tag">All 15 Prime Ministers · Performance Matrix</div>
+    <div class="sec-head">PM <em>Comparative</em> Assessment</div>
+    <div style="overflow-x:auto;">
+      <div style="min-width:700px;">
+        <div style="display:flex;gap:0;border-bottom:1px solid rgba(255,92,0,.2);padding:10px 0;margin-bottom:2px;">
+          <div style="width:160px;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--saffron);padding:0 16px;flex-shrink:0;">PM / PARTY</div>
+          <div style="flex:1;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;">INSTITUTION</div>
+          <div style="flex:1;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;">ECONOMY</div>
+          <div style="flex:1;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;">SECURITY</div>
+          <div style="flex:1;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;">WELFARE</div>
+          <div style="flex:1;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;">FEDERALISM</div>
+          <div style="flex:1;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;">LONGEVITY</div>
+        </div>
+        <div id="pm-matrix"></div>
+      </div>
+    </div>
+  </div>
+  <footer><div>Elections Module · Prajña</div><div>ECI · CSDS · Lokniti · Psephos</div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PARTIES PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-parties">
+  <div style="padding:80px 52px 48px;background:var(--ink2);border-bottom:1px solid rgba(255,92,0,.1);">
+    <div class="eyebrow">Party System Sociology</div>
+    <div class="display">Party<br><em>Anatomy</em></div>
+    <p class="subtitle">India's party system has evolved from a 
+    <span class="jargon" data-def="Predominant party system (Sartori): one party wins successive majorities while genuine multi-party competition exists. The Congress system 1952-1989 is the classic postcolonial example, alongside Sweden's Social Democrats.">predominant party system</span> under Congress, through a 
+    <span class="jargon" data-def="Polarised pluralism (Sartori): many parties, ideological distance, centrifugal competition. India's 1996-2004 period approximated polarised pluralism — parties competed across economic, caste, religious and regional dimensions simultaneously.">polarised pluralist</span> coalition era, to BJP's resurgent majoritarianism — now constrained by coalition necessities. 
+    Each party represents a distinct 
+    <span class="jargon" data-def="Cleavage representation: parties exist to represent social groups divided by class, religion, ethnicity, etc. India's parties are primarily cleavage-based — BSP represents Dalits, SP represents OBCs, DMK represents anti-Brahmin Dravidians.">cleavage structure</span>.</p>
+  </div>
+
+  <!-- Ideology Quadrant -->
+  <div class="wrap">
+    <div class="sec-tag">Party Ideology Mapping</div>
+    <div class="sec-head"><em>Ideological Space</em> — Where Parties Sit</div>
+    <p style="color:var(--muted);font-size:11px;margin-bottom:24px;max-width:600px;">Hover any dot for party detail. X-axis: Economic Left→Right. Y-axis: Cultural Liberal→Conservative. Position reflects 2020s orientation, not founding ideology.</p>
+    <div class="quadrant-wrap">
+      <div class="quad-axis-h"></div>
+      <div class="quad-axis-v"></div>
+      <div class="quad-label" style="top:8px;left:calc(50%+12px)">CULTURALLY CONSERVATIVE</div>
+      <div class="quad-label" style="bottom:8px;left:calc(50%+12px)">CULTURALLY LIBERAL</div>
+      <div class="quad-label" style="left:8px;top:calc(50%+4px);transform:rotate(-90deg);transform-origin:left center;width:120px;">ECONOMIC LEFT</div>
+      <div class="quad-label" style="right:8px;top:calc(50%+4px);transform:rotate(90deg);transform-origin:right center;width:120px;">ECONOMIC RIGHT</div>
+      <!-- Hindu Nationalist Right — top right -->
+      <div class="quad-dot" style="top:18%;left:78%;background:#FF5C00;width:14px;height:14px;" data-party="BJP: Hindu nationalist + economic right. Welfare statism + Hindutva. Catch-all but Hindu identity dominant."></div>
+      <!-- Congress centre-left -->
+      <div class="quad-dot" style="top:62%;left:38%;background:#00A651;" data-party="INC: Centre-left secular. Nehruvian socialism → Manmohan liberalism. Ideologically fluid — classic catch-all party."></div>
+      <!-- SP OBC left -->
+      <div class="quad-dot" style="top:55%;left:22%;background:#E53935;" data-party="SP: Left-populist, social justice, MY axis. Lohiaite socialism. Cultural-communal flexibility for Muslim-Yadav base."></div>
+      <!-- BSP Dalit identity -->
+      <div class="quad-dot" style="top:52%;left:28%;background:#1565C0;" data-party="BSP: Ambedkarite. Dalit identity politics. Not easily placed on left-right. Constitution + reservations over class."></div>
+      <!-- TMC populist centre -->
+      <div class="quad-dot" style="top:58%;left:42%;background:#0288D1;" data-party="TMC: Populist centrist. Mamata's pragmatic welfare-nationalism. Anti-BJP but soft Hindutva at times."></div>
+      <!-- CPI(M) hard left -->
+      <div class="quad-dot" style="top:70%;left:10%;background:#B71C1C;" data-party="CPI(M): Marxist. Economic left, secular-liberal culturally. Kerala model welfare state."></div>
+      <!-- AAP -->
+      <div class="quad-dot" style="top:60%;left:45%;background:#0082C8;" data-party="AAP: Anti-corruption populism. Fiscal pragmatist — free utilities + market economy. Culturally ambiguous (Hanuman chalisa vs secular)."></div>
+      <!-- DMK south left -->
+      <div class="quad-dot" style="top:65%;left:25%;background:#CC0000;" data-party="DMK: Dravidian socialist. Social justice, anti-Brahmin, anti-Hindi. Cultural liberal, economic left-of-centre."></div>
+      <!-- JDU centre -->
+      <div class="quad-dot" style="top:48%;left:52%;background:#2196F3;" data-party="JDU: Centrist pragmatist. Nitish's development + welfare + prohibition. NDA ally but contested Hindutva."></div>
+      <!-- TDP right/development -->
+      <div class="quad-dot" style="top:55%;left:65%;background:#4CAF50;" data-party="TDP: Development-nationalist. Pro-business, infrastructure, IT. Cultural moderate. Chandrababu's technocratic governance."></div>
+      <!-- RJD left -->
+      <div class="quad-dot" style="top:60%;left:18%;background:#FF9800;" data-party="RJD: Social justice populism. MY (Muslim-Yadav) axis. Left-leaning economically, identity-based culturally."></div>
+      <!-- ShivSena (both factions) right nationalist -->
+      <div class="quad-dot" style="top:22%;left:55%;background:#FF6F00;" data-party="ShivSena (Shinde+UDBT): Hindu Marathi nationalist. Now split between BJP-aligned Shinde and Uddhav's pragmatic secular turn."></div>
+    </div>
+  </div>
+
+  <!-- Party deep dives -->
+  <div class="wrap" style="padding-top:0">
+    <div class="sec-tag">Organisational Sociology & Electoral Archaeology</div>
+    <div class="sec-head">Major Party <em>Deep Dives</em></div>
+
+    <!-- BJP -->
+    <div style="border:1px solid rgba(255,92,0,.2);margin-bottom:2px;background:var(--ink2);">
+      <div class="exp-hd" onclick="toggleExp('bjp2')">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div style="width:3px;height:52px;background:#FF5C00;flex-shrink:0;"></div>
+          <div>
+            <div style="font-family:var(--serif);font-size:26px;font-weight:700;color:#FF5C00;line-height:1">BJP</div>
+            <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">Bharatiya Janata Party · Est. 1980 · RSS ecosystem</div>
+          </div>
+          <div style="display:flex;gap:28px;margin-left:32px;flex-wrap:wrap;">
+            <div><div style="font-family:var(--serif);font-size:22px;font-weight:700;color:#FF5C00">240</div><div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">2024 LS</div></div>
+            <div><div style="font-family:var(--serif);font-size:22px;font-weight:700">303</div><div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">Peak 2019</div></div>
+            <div><div style="font-family:var(--serif);font-size:22px;font-weight:700;color:#E53935">2</div><div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">Nadir 1984</div></div>
+          </div>
+        </div>
+        <div class="exp-toggle" id="tog-bjp2">+</div>
+      </div>
+      <div class="exp-bd" id="bd-bjp2">
+        <div class="g3" style="margin-bottom:20px;">
+          <div>
+            <div class="dc-tag" style="margin-bottom:10px;">Organisational Sociology</div>
+            <div style="font-size:11.5px;line-height:1.9;color:var(--muted);">
+              BJP's unique advantage: the <span class="jargon" data-def="RSS (Rashtriya Swayamsevak Sangh): a Hindu nationalist paramilitary-cultural organisation founded 1925. The world's largest non-governmental organisation with 5-6 million active members. BJP is its political wing, VHP its religious wing, ABVP its student wing.">RSS ecosystem</span> provides a 
+              <span class="jargon" data-def="Cadre party: a party with a small, disciplined membership performing intensive organisational work — contrasted with mass parties that seek broad, loosely affiliated membership. The RSS-BJP combine is simultaneously a cadre party (RSS) and mass party (BJP).">cadre-party infrastructure</span> 
+              no competitor can replicate. 5-6 million RSS swayamsevaks operationalise every election. BJP's 
+              <span class="jargon" data-def="Booth management: organising at the level of individual polling booths (~1,000 voters each). BJP assigns 5-10 workers per booth to track voters, mobilise turnout, and identify swing voters. No other party does this at scale.">booth management</span> 
+              is the most sophisticated in Indian political history — a 
+              <span class="jargon" data-def="Political machine: an organisation that trades material benefits (jobs, patronage, welfare) for political support. BJP's machine combines Hindutva identity with welfare delivery — ideological + material incentives simultaneously.">political machine</span> fusing 
+              ideology with material patronage. 180 million claimed members (2024) — makes it the world's largest political party by membership.
+            </div>
+            <div style="margin-top:14px;">
+              <span class="pill">Hindutva</span><span class="pill">OBC-inclusive nationalism</span><span class="pill">RSS-rooted</span><span class="pill">Welfare statism</span><span class="pill">Strong state</span>
+            </div>
+          </div>
+          <div>
+            <div class="dc-tag" style="margin-bottom:10px;">Caste Coalition Architecture</div>
+            <div style="font-size:11.5px;line-height:1.9;color:var(--muted);">
+              BJP's genius: a 
+              <span class="jargon" data-def="Cross-cutting coalition: a political alliance that spans normally opposing social cleavages. BJP built a Hindu cross-caste coalition cutting across the caste cleavage that had previously structured competition.">cross-cutting caste coalition</span> 
+              using Hindutva as the unifying 
+              <span class="jargon" data-def="Superordinate identity: a shared identity that transcends sub-group loyalties. Hindutva tries to make 'Hindu' a superordinate identity overriding caste. This worked partially in 2019 but caste reasserted itself in 2024.">superordinate identity</span>. 
+              Components: Upper caste (~95% vote BJP) + Bania/Jain (~90%) + Non-Yadav OBC (~46%) + Non-Jatav Dalit (~41%) + Adivasi (~43%). The Modi OBC identity was essential — first time BJP could claim 
+              <span class="jargon" data-def="Descriptive representation: when elected representatives share the social characteristics of their constituents. Modi as an OBC PM gave BJP descriptive legitimacy among backward classes that Vajpayee's Brahmin background could not.">descriptive representation</span> 
+              among OBCs.
+            </div>
+            <div style="margin-top:14px;max-width:280px;">
+              <div class="brow"><span class="blbl" style="width:120px;">Upper Caste</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:90%"></div></div></div><span class="bval">~90%</span></div>
+              <div class="brow"><span class="blbl" style="width:120px;">Non-Yadav OBC</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:46%"></div></div></div><span class="bval">~46%</span></div>
+              <div class="brow"><span class="blbl" style="width:120px;">Non-Jatav SC</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:41%"></div></div></div><span class="bval">~41%</span></div>
+              <div class="brow"><span class="blbl" style="width:120px;">Adivasi ST</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:43%"></div></div></div><span class="bval">~43%</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="dc-tag" style="margin-bottom:10px;">Strategic Vulnerabilities 2024–2029</div>
+            <div style="font-size:11.5px;line-height:1.9;color:var(--muted);">
+              1. <strong style="color:var(--bone)">Coalition dependency</strong>: <span class="jargon" data-def="Principal-agent problem: the principal (BJP) cannot fully control agents (TDP, JDU) who have their own electoral incentives. Coalition governance creates constant principal-agent tensions.">Principal-agent tension</span> with TDP and JDU will constrain Hindutva policy.<br><br>
+              2. <strong style="color:var(--bone)">Caste census demand</strong>: Bihar's survey showing 63% OBC makes sub-categorisation of reservation politically unavoidable — fracturing BJP's OBC coalition.<br><br>
+              3. <strong style="color:var(--bone)">Succession vacuum</strong>: No <span class="jargon" data-def="Political heir apparent: a designated successor with comparable mass appeal. BJP's institutional strength vs Congress's dynastic model both face succession problems — BJP has no Modi equivalent in the pipeline.">Modi-equivalent successor</span>. Yogi, Shivraj, Gadkari — all lack national mass appeal.<br><br>
+              4. <strong style="color:var(--bone)">Unemployment</strong>: 10M+ youth entering job market annually. 
+              <span class="jargon" data-def="Aspirational voter: a new voter type in emerging economies seeking upward mobility. Modi's 2014 win was driven by aspirational voters. If aspirations remain unmet by 2029, this cohort becomes a liability.">Aspirational voters</span> of 2014 are now 29-34 year olds demanding delivery.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INC -->
+    <div style="border:1px solid rgba(255,255,255,.08);margin-bottom:2px;background:var(--ink2);">
+      <div class="exp-hd" onclick="toggleExp('inc2')">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div style="width:3px;height:52px;background:#00A651;flex-shrink:0;"></div>
+          <div>
+            <div style="font-family:var(--serif);font-size:26px;font-weight:700;color:#00A651;line-height:1">INC</div>
+            <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">Indian National Congress · Est. 1885 · 141 years</div>
+          </div>
+          <div style="display:flex;gap:28px;margin-left:32px;flex-wrap:wrap;">
+            <div><div style="font-family:var(--serif);font-size:22px;font-weight:700;color:#00A651">99</div><div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">2024 LS</div></div>
+            <div><div style="font-family:var(--serif);font-size:22px;font-weight:700">404</div><div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">Peak 1984</div></div>
+            <div><div style="font-family:var(--serif);font-size:22px;font-weight:700;color:#E53935">44</div><div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">Nadir 2014</div></div>
+          </div>
+        </div>
+        <div class="exp-toggle" id="tog-inc2">+</div>
+      </div>
+      <div class="exp-bd" id="bd-inc2">
+        <div class="g2" style="margin-bottom:20px;">
+          <div>
+            <div class="dc-tag" style="margin-bottom:10px;">The Congress System — Rise & Decomposition</div>
+            <div style="font-size:11.5px;line-height:1.9;color:var(--muted);">
+              Rajni Kothari described the "Congress system" (1952-1989) as a 
+              <span class="jargon" data-def="Big tent party: a party that encompasses a wide range of ideologies and social groups, governing through internal negotiation rather than ideological coherence. Classic examples: Indian National Congress, US Democratic Party pre-1960s.">big-tent party</span> where 
+              intra-party politics substituted for inter-party competition. Congress simultaneously housed Hindu nationalists, socialists, Dalit leaders, and feudal elites — governed through 
+              <span class="jargon" data-def="Cooption: the strategy of absorbing potential opposition leaders and groups into the ruling party/coalition, depriving them of organisational independence. Congress coopted regional and caste leaders rather than fighting them.">cooption</span>, 
+              not confrontation. Indira's 1969 split ended this — Congress(I) became a 
+              <span class="jargon" data-def="Personalised party: an organisation built around a single leader's charisma rather than programmatic ideology or social base. Post-Indira Congress is a personalised party with a dynastic structure — unusually combining the two.">personalised dynasty party</span>.<br><br>
+              The 2014 collapse was <span class="jargon" data-def="Organisational atrophy: the gradual decay of a party's grassroots infrastructure when leadership focuses on patronage networks rather than member recruitment and ideological training. Congress's state-level organisations atrophied after 1991.">organisational atrophy</span> made visible. 
+              Every state where Congress had a strong chief ministerial figure (Gehlot in Rajasthan, Siddaramaiah in Karnataka) — it remained competitive. 
+              Where it relied on central authority + dynasty name alone — it collapsed.
+            </div>
+          </div>
+          <div>
+            <div class="dc-tag" style="margin-bottom:10px;">The 2024 Recovery — Structural or Cyclical?</div>
+            <div style="font-size:11.5px;line-height:1.9;color:var(--muted);">
+              The 99-seat recovery raises the critical question: is this a 
+              <span class="jargon" data-def="Structural recovery: recovery driven by organisational rebuilding, new social coalitions, and changed political environment — durable across future elections. Contrasted with cyclical recovery from temporary anti-incumbency waves.">structural recovery</span> 
+              or 
+              <span class="jargon" data-def="Cyclical recovery: temporary electoral gains from anti-incumbency or crisis events without underlying organisational rebuilding. India's Congress recovery in 2004 was cyclical — it failed to consolidate organisational gains.">cyclical anti-incumbency</span>?<br><br>
+              Evidence for structural: Bharat Jodo Yatra reconnected leaders with grassroots; PDA coalition in UP showed new social engineering capability; Constitution/Ambedkar narrative successfully activated Dalit vote.<br><br>
+              Evidence against: Congress won seats primarily where SP/TMC did well — <span class="jargon" data-def="Coat-tail effect: when a strong candidate at the top of the ballot helps weaker candidates in the same party win. INC benefited from SP's coat-tails in UP, not its own ground game.">coat-tail beneficiary</span> more than independent force. State organisation still weak. No state where Congress won single-handedly against BJP (except Karnataka 2023).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SP BSP TMC in compact form -->
+    <div class="g3" style="margin-top:1px;">
+      <div class="dc">
+        <div class="dc-tag">SP · Samajwadi Party</div>
+        <div class="dc-title">Akhilesh's PDA Revolution</div>
+        <div class="dc-body">37 seats 2024 (from 5 in 2014) — most dramatic single-decade party recovery in India. The PDA (<em>Pichhda-Dalit-Alpsankhyak</em>) formula expanded the MY equation to non-Yadav OBCs — a masterclass in 
+          <span class="jargon" data-def="Coalition broadening: a party strategy of expanding its social coalition beyond its core base to capture new voter groups. SP's move from MY to PDA is textbook coalition broadening under electoral pressure.">coalition broadening</span>. 
+          2027 UP will test if this coalition is durable or election-specific.
+        </div>
+      </div>
+      <div class="dc">
+        <div class="dc-tag">BSP · Bahujan Samaj Party</div>
+        <div class="dc-title">Subaltern Politics in Crisis</div>
+        <div class="dc-body">0 LS seats in 2024 — from 21 in 2009. BSP represents 
+          <span class="jargon" data-def="Subaltern politics (Gramsci/Spivak): political mobilisation of historically subordinate groups against hegemonic power structures. BSP operationalised subaltern politics electorally — Dalits organised as a self-sufficient political force.">subaltern politics</span> 
+          at its apex and its nadir simultaneously. Kanshi Ram's movement created Dalit political consciousness; Mayawati's isolation destroyed the organisational vehicle. The Constitution narrative that should have been BSP's was captured by Congress and SP.
+        </div>
+      </div>
+      <div class="dc">
+        <div class="dc-tag">AAP · Aam Aadmi Party</div>
+        <div class="dc-title">From Movement to Machine to Scandal</div>
+        <div class="dc-body">Classic trajectory of 
+          <span class="jargon" data-def="Anti-politics movement: a political movement that positions itself against the existing political class, promising technocratic clean governance. IAC movement → AAP is India's most successful anti-politics movement turned party.">anti-politics movements</span>: 
+          purity → institutionalisation → corruption of original values. AAP won Delhi on "honest politics" — lost it on liquor policy PMLA. Punjab remains its only laboratory. The 
+          <span class="jargon" data-def="Iron law of oligarchy (Michels): all organisations, regardless of how democratic at founding, tend toward oligarchy as they institutionalise. AAP's Kejriwal-centred power structure followed this law.">iron law of oligarchy</span> 
+          claimed another movement-party.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer><div>Parties Module · Prajña</div><div>ADR India · Party manifestos · CSDS · Lokniti surveys</div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     STATES PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-states">
+  <div style="padding:80px 52px 48px;background:var(--ink2);border-bottom:1px solid rgba(255,92,0,.1);">
+    <div class="eyebrow">Subnational Electoral Dynamics</div>
+    <div class="display">State<br><em>Politics</em></div>
+    <p class="subtitle">India's states are not sub-units of a national party system — they are 
+    <span class="jargon" data-def="Segmented party system: subnational party systems that differ significantly from the national system. India's states have completely different dominant parties, cleavage structures, and competition formats from the national level.">segmented political systems</span> 
+    where distinct 
+    <span class="jargon" data-def="Cleavage structure: the set of social divisions (caste, religion, class, language, region) that organise political competition. Each Indian state has its own cleavage structure — Tamil Nadu's Dravidian vs Brahmin cleavage is entirely different from UP's Yadav-Dalit-Muslim triangle.">cleavage structures</span> 
+    operate independently of Delhi's arithmetic.</p>
+  </div>
+
+  <div style="padding:0;border-bottom:1px solid rgba(255,255,255,.04);">
+    <div style="display:flex;flex-wrap:wrap;gap:0;background:rgba(255,255,255,.03);padding:20px 52px;gap:4px;">
+      <div class="stab active" onclick="showState('overview',this)">All States</div>
+      <div class="stab" onclick="showState('up',this)">Uttar Pradesh</div>
+      <div class="stab" onclick="showState('wb',this)">West Bengal</div>
+      <div class="stab" onclick="showState('bihar',this)">Bihar</div>
+      <div class="stab" onclick="showState('maha',this)">Maharashtra</div>
+      <div class="stab" onclick="showState('tn',this)">Tamil Nadu</div>
+      <div class="stab" onclick="showState('kerala',this)">Kerala</div>
+      <div class="stab" onclick="showState('gujarat',this)">Gujarat</div>
+      <div class="stab" onclick="showState('delhi',this)">Delhi</div>
+      <div class="stab" onclick="showState('haryana',this)">Haryana</div>
+      <div class="stab" onclick="showState('karnataka',this)">Karnataka</div>
+    </div>
+  </div>
+
+  <!-- state panels -->
+  <div class="state-panel active" id="sp-overview">
+    <div class="wrap">
+      <div class="sec-tag">April 2026 · Current Governments</div>
+      <div class="sec-head"><em>Political Map</em> of India</div>
+      <div class="insight" style="margin-bottom:28px;">
+        <div class="insight-tag">National Party System Nationalisation Score (PNSS)</div>
+        <div class="insight-text">
+          India's <span class="jargon" data-def="Party system nationalisation score (PNSS): measures how uniformly a party's vote is distributed across states. BJP's PNSS is ~0.72 (high nationalisation), INC ~0.68, BSP ~0.42, DMK ~0.06 (pure regional). Higher = more national; lower = more regional.">PNSS</span> 
+          for BJP is ~0.72, reflecting its penetration into almost all states. Yet the 2024 election showed that high nationalisation doesn't mean dominance everywhere — 
+          <span class="jargon" data-def="Subnational authoritarian enclaves: states where a sub-national actor dominates despite national-level competition. TMC's WB, DMK's TN, and CPI(M)'s Kerala are democratic versions of this — national parties cannot break in.">subnational resistance zones</span> 
+          in WB (TMC), TN (DMK), and Kerala (LDF) remain impervious.
+        </div>
+      </div>
+      <div class="g4">
+        <div class="dc"><div class="dc-tag" style="color:#FF5C00">BJP · 2017→2027</div><div class="dc-title">Uttar Pradesh</div><div class="dc-body">Yogi Adityanath. 255/403 in 2022. India's most consequential state government — 80 LS seats. 2027 = defining election.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#0288D1">TMC · Since 2011</div><div class="dc-title">West Bengal</div><div class="dc-body">Mamata Banerjee's 3rd term. 2026 election upcoming. BJP's most important target state — failed twice (2016, 2021).</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#CC0000">DMK · Since 2021</div><div class="dc-title">Tamil Nadu</div><div class="dc-body">MK Stalin. 2026 election. Dravidian party system — BJP essentially irrelevant. Federalism battles with Centre intensifying.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#CC0000">LDF · 2016→2026</div><div class="dc-title">Kerala</div><div class="dc-body">Pinarayi Vijayan's 2nd term. 2026 election. Pendulum might give UDF its turn — or Pinarayi breaks precedent with 3rd term.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#FF5C00">Mahayuti 2024</div><div class="dc-title">Maharashtra</div><div class="dc-body">BJP+SS(Shinde)+NCP(Ajit). Fadnavis CM. 230/288 sweep. Most complex state — 6 CMs in 5 years (2019-24).</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#2196F3">NDA · Nitish</div><div class="dc-title">Bihar</div><div class="dc-body">NDA ~130 in 2025 election. Nitish's 5th term. INDIA bloc ~110. Bihar's caste census (63% OBC) reshaping politics.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#00A651">INC · 2023</div><div class="dc-title">Karnataka</div><div class="dc-body">Siddaramaiah. 135/224. Congress's best KA win. Guarantee schemes + anti-BJP corruption narrative. 2028 test.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#FF5C00">BJP · Since 1995</div><div class="dc-title">Gujarat</div><div class="dc-body">31 unbroken years. 2022: 156/182 — BJP record. Modi's home state. Essential BJP fortress — cannot lose without existential crisis.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#FF5C00">BJP · Feb 2025</div><div class="dc-title">Delhi</div><div class="dc-body">BJP 48/70. AAP's 10-year rule ended. Rekha Gupta CM. Purvanchali voters (30%) decisive swing.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#FF5C00">BJP Shock 2024</div><div class="dc-title">Haryana</div><div class="dc-body">BJP 48/90 against all predictions. Non-Jat OBC consolidation. Nayab Saini's OBC identity was pivotal.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#4CAF50">TDP+NDA 2024</div><div class="dc-title">Andhra Pradesh</div><div class="dc-body">Chandrababu Naidu. TDP 135/175 sweep. YSRCP 151→11 — India's greatest single-election collapse.</div></div>
+        <div class="dc"><div class="dc-tag" style="color:#0082C8">AAP · 2022</div><div class="dc-title">Punjab</div><div class="dc-body">Bhagwant Mann. 92/117. AAP's last fortress after Delhi loss. 2027 is existential for the party.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-up">
+    <div class="wrap">
+      <div class="sec-tag">80 LS Seats · 403 Assembly · 240M Population</div>
+      <div class="sec-head">Uttar Pradesh — <em>India's Decisive State</em></div>
+      <div class="g2" style="margin-bottom:28px;">
+        <div>
+          <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;">
+            UP is the 
+            <span class="jargon" data-def="Political epicentre: the state where national political fortunes are most determined. UP's 80 seats (~15% of Lok Sabha) make it structurally decisive for any party seeking single-party majority.">political epicentre</span> 
+            of Indian democracy. 9 of 15 PMs came from here. The most sophisticated 
+            <span class="jargon" data-def="Caste arithmetic: the calculation of electoral viability based on community population shares, turnout differentials, and consolidation rates. UP's 403 assembly constituencies each require granular caste calculations at sub-district level.">caste arithmetic</span> 
+            in the world — every seat is calculated at sub-caste level. Three competing electoral 
+            <span class="jargon" data-def="Political sociology of UP: the state's electoral competition is structured by three primary actors — BJP's Hindu consolidation, SP's OBC-Muslim combination, and BSP's Dalit mobilisation. BSP's exit from competitive politics makes it a two-and-a-half party system.">macro-coalitions</span>: 
+            BJP's Hindu consolidation + welfare statism, SP's PDA (OBC-Dalit-Muslim), and BSP's declining Jatav-only base.
+          </p>
+          <div class="insight"><div class="insight-tag">2027 Strategic Calculus</div><div class="insight-text">The BSP's collapse is mathematically decisive. BSP received ~12% votes in 2022 assembly — if strategic voting channels even 70% of this to SP-INC in 2027, BJP faces a near-impossible arithmetic. The key variable: will Mayawati contest to spoil, or endorse INDIA bloc? Her decision alone determines UP 2027.</div></div>
+        </div>
+        <div>
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--saffron);margin-bottom:14px;">Caste Population Architecture</div>
+          <div class="brow"><span class="blbl">Muslim</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:19%;background:#009688"></div></div></div><span class="bval">~19%</span></div>
+          <div class="brow"><span class="blbl">Yadav</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:18%;background:#E53935"></div></div></div><span class="bval">~18%</span></div>
+          <div class="brow"><span class="blbl">Jatav SC</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:13%;background:#1565C0"></div></div></div><span class="bval">~13%</span></div>
+          <div class="brow"><span class="blbl">Other OBC</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:25%;background:#FF9800"></div></div></div><span class="bval">~25%</span></div>
+          <div class="brow"><span class="blbl">Brahmin</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:10%;background:#FF5C00"></div></div></div><span class="bval">~10%</span></div>
+          <div class="brow"><span class="blbl">Rajput</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:8%;background:#FF5C00"></div></div></div><span class="bval">~8%</span></div>
+          <div class="brow"><span class="blbl">Other SC</span><div style="flex:1"><div class="btrack"><div class="bfill" style="width:7%;background:#9E9E9E"></div></div></div><span class="bval">~7%</span></div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>Winner</th><th>Seats</th><th>Runner Up</th><th>BSP</th><th>Analysis</th></tr></thead><tbody>
+        <tr><td class="t-big">2022</td><td class="t-win" style="color:#FF5C00">Yogi Adityanath · BJP</td><td>255</td><td>SP+INC 111</td><td>1</td><td>OBC consolidation. Yogi's law-order image + free ration for 80 crore. PDA strategy existed but BSP's presence split anti-BJP vote in ~40 seats.</td></tr>
+        <tr><td class="t-big">2017</td><td class="t-win" style="color:#FF5C00">Yogi Adityanath · BJP</td><td>312</td><td>SP 47</td><td>19</td><td>Demonetisation + Modi wave + SP family feud. BJP's biggest UP mandate. Maximum FPTP bonus — won seats with 35-40% vote share.</td></tr>
+        <tr><td class="t-big">2012</td><td class="t-win" style="color:#E53935">Akhilesh Yadav · SP</td><td>224</td><td>BSP 80</td><td>80</td><td>BSP anti-incumbency. Akhilesh's youth/development appeal. BJP only 47. Competitive four-party contest showing UP's natural <span class="jargon" data-def="Multi-party fragmentation: a situation where no party can win majority without tactical coordination, leading to coalition negotiations. UP 2012 was India's most fragmented major state election.">fragmentation</span>.</td></tr>
+        <tr><td class="t-big">2007</td><td class="t-win" style="color:#1565C0">Mayawati · BSP</td><td>206</td><td>SP 97</td><td>206</td><td>BSP's <span class="jargon" data-def="Social engineering (political): deliberate construction of unusual cross-caste coalitions to overcome opposition. BSP's 2007 Brahmin-Dalit coalition was India's most audacious social engineering — harnessing mutual fear of OBC dominance.">social engineering</span> peak — Brahmin-Dalit alliance. First UP outright majority since 1985. Tactical masterpiece by Kanshi Ram's disciple.</td></tr>
+        <tr><td class="t-big">2002</td><td class="t-win" style="color:#E53935">Mulayam Singh · SP</td><td>143</td><td>BJP 88</td><td>98</td><td>Post-Babri Muslim consolidation behind SP. BJP's Ram Mandir momentum stalled without delivery. Four-cornered contest.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-wb">
+    <div class="wrap">
+      <div class="sec-tag">294 Assembly · 42 LS · 2026 Election</div>
+      <div class="sec-head">West Bengal — <em>The Battleground That Refuses to Flip</em></div>
+      <div class="g2" style="margin-bottom:28px;">
+        <div>
+          <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;">WB's political identity is shaped by three distinctive features: (1) A 
+          <span class="jargon" data-def="Leftist political culture: enduring ideological orientation among voters toward socialist or left-of-centre politics, independent of which party currently represents it. WB's leftist culture means even TMC leans left in governance style.">leftist political culture</span> 
+          built by 34 years of Left Front; (2) A large Muslim minority (30%) that votes 
+          <span class="jargon" data-def="Bloc voting: when a social group votes near-uniformly for one party or candidate. WB's Muslims vote ~95%+ for TMC — the highest bloc consolidation of any community in any Indian state.">bloc</span> 
+          for TMC; (3) A 
+          <span class="jargon" data-def="Competitive violence: systematic use of political violence as an electoral strategy to intimidate opponents, capture booths, and prevent rivals from organising. WB, UP (historically), and some NE states have the most documented electoral violence.">culture of competitive electoral violence</span>. 
+          BJP's 2019 breakthrough (18 LS seats) suggested WB was winnable — 2021 proved it wasn't without deeper penetration of Hindu consolidation.</p>
+          <div class="insight warn"><div class="insight-tag">2026 Variable: Matua Community</div><div class="insight-text">Matua Dalits (~15-20% of WB) are a <span class="jargon" data-def="Swing community: a social group whose vote is genuinely competitive between parties, making it disproportionately influential. Unlike core vote banks, swing communities determine electoral margins.">swing community</span> — refugees from Bangladesh seeking citizenship. BJP's CAA promise vs TMC's welfare delivery. CAA was notified March 2024 but implementation is slow. If CAA delivers citizenship certificates before 2026, Matua swing toward BJP could be decisive.</div></div>
+        </div>
+        <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>Winner</th><th>TMC</th><th>BJP</th><th>Left+INC</th></tr></thead><tbody>
+          <tr><td class="t-big">2021</td><td class="t-win" style="color:#0288D1">Mamata (3rd)</td><td style="color:#0288D1;font-family:var(--serif);font-size:18px">213</td><td style="color:#FF5C00">77</td><td>4</td></tr>
+          <tr><td class="t-big">2016</td><td class="t-win" style="color:#0288D1">Mamata (2nd)</td><td style="color:#0288D1;font-family:var(--serif);font-size:18px">211</td><td style="color:#FF5C00">3</td><td>77</td></tr>
+          <tr><td class="t-big">2011</td><td class="t-win" style="color:#0288D1">Mamata (1st)</td><td style="color:#0288D1;font-family:var(--serif);font-size:18px">184</td><td>—</td><td>62 (Left)</td></tr>
+          <tr><td class="t-big">2006</td><td class="t-win" style="color:#B71C1C">Left Front</td><td>30</td><td>—</td><td style="color:#B71C1C;font-family:var(--serif);font-size:18px">235</td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-bihar">
+    <div class="wrap">
+      <div class="sec-tag">243 Assembly · 40 LS · Caste Census State</div>
+      <div class="sec-head">Bihar — <em>India's Caste Politics Laboratory</em></div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;max-width:700px;">Bihar's 2023 caste census — the world's first systematic government survey revealing that 63% of the population is OBC — has the potential to be India's most important political data release since Mandal. If caste census becomes national policy, it ruptures BJP's cross-caste Hindu coalition by making sub-categorisation of OBC reservation unavoidable.</p>
+      <div class="g2" style="margin-bottom:20px;">
+        <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>Alliance Winner</th><th>NDA</th><th>INDIA</th><th>Analysis</th></tr></thead><tbody>
+          <tr><td class="t-big">2025</td><td class="t-win">NDA · Nitish (5th)</td><td>~130</td><td>~110</td><td>Narrow. Tejashwi's gains. Caste census unanswered. Nitish's governance record won again.</td></tr>
+          <tr><td class="t-big">2020</td><td class="t-win">NDA · Nitish (4th)</td><td>125</td><td>110</td><td>LJP chicanery split NDA internally. RJD nearly won. Tejashwi's "10 lakh jobs" resonated with youth.</td></tr>
+          <tr><td class="t-big">2015</td><td class="t-win" style="color:#E53935">Grand Alliance</td><td>58</td><td>178</td><td>Nitish-Lalu-INC Mahagathbandhan swept BJP. Most dramatic Bihar result — 3X NDA seats flipped.</td></tr>
+          <tr><td class="t-big">2010</td><td class="t-win">JDU+BJP</td><td>206</td><td>22 (RJD)</td><td>Nitish's governance revolution. Roads, schools, crime reduction. Lalu's "jungle raj" rejected decisively.</td></tr>
+        </tbody></table></div>
+        <div class="insight"><div class="insight-tag">Bihar Caste Census — National Implications</div><div class="insight-text">Bihar's 2023 survey: OBC 63%, Upper Caste 15%, SC 19%, ST 2%. Extrapolated nationally — India is majority-OBC. INDIA bloc's demand for national caste census is therefore a <span class="jargon" data-def="Redistributive coalition strategy: building political support by promising resource redistribution from advantaged to disadvantaged groups. The caste census demand is a redistributive coalition strategy — OBCs seeking sub-categorisation of the 27% OBC reservation to overcome Yadav dominance.">redistributive coalition strategy</span> that could fragment BJP's OBC base by activating sub-caste competition within OBC categories.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-maha">
+    <div class="wrap">
+      <div class="sec-tag">288 Assembly · 48 LS · Most Complex</div>
+      <div class="sec-head">Maharashtra — <em>The Fragmentation Laboratory</em></div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;max-width:700px;">Six Chief Ministers in five years (2019-2024). Two party splits (Shiv Sena 2022, NCP 2023). The most <span class="jargon" data-def="Party system fragmentation: when parties split and multiply, reducing the effective number of parties competing in any one ideological space. Maharashtra's fragmentation is unusual — parties split not on ideology but on power calculations.">politically fragmented</span> major state. Maratha reservation demand (Manoj Jarange Patil) is the defining unresolved issue for 2029.</p>
+      <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>Alliance</th><th>Seats</th><th>CM</th><th>Context</th></tr></thead><tbody>
+        <tr><td class="t-big">2024</td><td class="t-win" style="color:#FF5C00">Mahayuti</td><td>230/288</td><td>Fadnavis</td><td>Ladki Bahin (₹1500/month to women) decisive. MVA 50. Maratha agitation temporarily contained.</td></tr>
+        <tr><td class="t-big">2019</td><td class="t-win">BJP+SS (→ MVA)</td><td>161 combined</td><td>Uddhav (MVA)</td><td>Won election, fell out over CM formula. SS+INC+NCP coalition — unprecedented. 2022 Shinde split ended MVA.</td></tr>
+        <tr><td class="t-big">2014</td><td class="t-win" style="color:#FF5C00">BJP+SS</td><td>122+63</td><td>Fadnavis I</td><td>Modi wave. First BJP-led MH govt. INC-NCP routed.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-tn">
+    <div class="wrap">
+      <div class="sec-tag">234 Assembly · 39 LS · 2026 Election</div>
+      <div class="sec-head">Tamil Nadu — <em>Dravidian Fortress</em></div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;max-width:700px;">The world's most durable 
+      <span class="jargon" data-def="Ethno-regional cleavage: a political division based on ethnic or regional identity, separate from class or religion. Tamil Nadu's primary cleavage is Dravidian vs Brahmin/Hindi-imposition — an ethno-linguistic cleavage that has structured politics since 1967.">ethno-regional cleavage</span> 
+      structure. No national party has won a TN assembly election since 1967. Periyar's rationalist, anti-Brahmin, anti-Hindi movement created a political culture impenetrable to BJP's Hindu nationalism. Tamil identity is a 
+      <span class="jargon" data-def="Cross-cutting cleavage: when multiple identities cross-cut each other, reducing polarisation. In TN, Tamil identity cross-cuts the Hindu-Muslim religious cleavage — Tamil Muslims are more Tamil than Muslim in political identity, making BJP's communal appeal ineffective.">cross-cutting identity</span> 
+      that overrides religion.</p>
+      <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>Winner</th><th>Seats</th><th>Context</th></tr></thead><tbody>
+        <tr><td class="t-big">2021</td><td class="t-win" style="color:#CC0000">DMK+INC</td><td>133+18=151</td><td>AIADMK anti-incumbency. Stalin's first mandate. Tamil pride + anti-BJP federalism stance.</td></tr>
+        <tr><td class="t-big">2016</td><td class="t-win" style="color:#388E3C">AIADMK · Jaya</td><td>134/234</td><td>Back-to-back incumbent win — unprecedented in TN. "Amma" welfare schemes decisive. Died Dec 2016.</td></tr>
+        <tr><td class="t-big">2011</td><td class="t-win" style="color:#388E3C">AIADMK · Jaya</td><td>150/234</td><td>DMK+2G scam. Massive AIADMK wave. Congress's 2G taint killed UPA alliance in TN.</td></tr>
+      </tbody></table></div>
+      <div class="insight" style="margin-top:20px;"><div class="insight-tag">2026 Preview: DMK's 2nd Term or AIADMK Rebound?</div><div class="insight-text">DMK's industrial record (Foxconn, Samsung) + Stalin's federalism stance gives LDF an anti-incumbency cushion. AIADMK split (EPS vs OPS) may reunify for 2026 — but the BJP-AIADMK alliance risks alienating Tamil voters who see BJP as anti-Tamil. Projected: DMK+INC ~130-140. AIADMK+BJP ~80-95.</div></div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-kerala">
+    <div class="wrap">
+      <div class="sec-tag">140 Assembly · 20 LS · 2026 Election</div>
+      <div class="sec-head">Kerala — <em>The Pendulum & The Exception</em></div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;max-width:700px;">Kerala's near-perfect LDF-UDF alternation (every 5 years since 1977 with minor exceptions) is unique in global democratic history. The 
+      <span class="jargon" data-def="Electoral pendulum: automatic alternation of power between two competing blocs, driven by incumbency fatigue and accountability mechanisms. Kerala's pendulum is the most consistent in any large electorate globally.">electoral pendulum</span> 
+      reflects a mature democracy with high political literacy, competitive media, and strong civil society. Yet Pinarayi Vijayan broke it in 2021 — the question for 2026 is whether his exceptional governance can break it again.</p>
+      <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>Winner</th><th>LDF</th><th>UDF</th><th>NDA</th><th>Context</th></tr></thead><tbody>
+        <tr><td class="t-big">2021</td><td class="t-win" style="color:#CC0000">LDF (2nd term)</td><td style="color:#CC0000;font-family:var(--serif);font-size:18px">99</td><td>41</td><td>1</td><td>COVID management. Pinarayi's governance quality overrode pendulum. BJP at zero despite Sabarimala controversy attempts.</td></tr>
+        <tr><td class="t-big">2016</td><td class="t-win" style="color:#CC0000">LDF</td><td style="color:#CC0000;font-family:var(--serif);font-size:18px">91</td><td>47</td><td>1</td><td>UDF anti-incumbency (Oommen Chandy solar scam). LDF wins. First Pinarayi term.</td></tr>
+        <tr><td class="t-big">2011</td><td class="t-win" style="color:#00A651">UDF</td><td>68</td><td style="color:#00A651;font-family:var(--serif);font-size:18px">72</td><td>0</td><td>LDF anti-incumbency. Pendulum works. VS Achuthanandan vs Oommen Chandy.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-gujarat">
+    <div class="wrap">
+      <div class="sec-tag">182 Assembly · 26 LS · 31 Years BJP</div>
+      <div class="sec-head">Gujarat — <em>BJP's Ideological Homeland</em></div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;max-width:700px;">31 unbroken years of BJP rule makes Gujarat the most stable single-party state government in democratic India. The combination of 
+      <span class="jargon" data-def="Trading community politics: in Gujarat, the Bania-Patidar-Jain merchant community's interests — trade, low taxation, property rights, anti-regulation — align structurally with BJP's economic nationalism. This isn't merely cultural alignment but a material political economy.">trading community material interests</span>, 
+      post-2002 Hindu consolidation, and Modi's development narrative created a 
+      <span class="jargon" data-def="Lock-in effect: when a party's dominance becomes self-reinforcing through patronage networks, institutional capture, and opposition fragmentation. Once established, lock-in makes alternation increasingly difficult even with voter dissatisfaction.">political lock-in</span> 
+      that Congress has been unable to break despite three attempts (2002, 2007, 2017 when it nearly won).</p>
+      <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>BJP</th><th>INC</th><th>Context</th></tr></thead><tbody>
+        <tr><td class="t-big">2022</td><td style="color:#FF5C00;font-family:var(--serif);font-size:20px">156</td><td>17</td><td>BJP record. AAP 5. Congress worst performance. Patidar rapprochement complete.</td></tr>
+        <tr><td class="t-big">2017</td><td style="color:#FF5C00;font-family:var(--serif);font-size:20px">99</td><td>77</td><td>Closest Gujarat race in decades. Patidar agitation + Alpesh Thakor + Jignesh Mevani. Congress nearly won.</td></tr>
+        <tr><td class="t-big">2012</td><td style="color:#FF5C00;font-family:var(--serif);font-size:20px">115</td><td>61</td><td>Modi's 3rd term. Post-2002 Hindu consolidation durable. Comfortable win despite "Snoopgate."</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-delhi">
+    <div class="wrap">
+      <div class="sec-tag">70 Assembly · 7 LS · BJP Recaptured 2025</div>
+      <div class="sec-head">Delhi — <em>AAP's Laboratory Lost</em></div>
+      <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>Winner</th><th>Seats</th><th>Context</th></tr></thead><tbody>
+        <tr><td class="t-big">2025</td><td class="t-win" style="color:#FF5C00">BJP · Rekha Gupta</td><td>48/70</td><td>AAP 22. Kejriwal liquor PMLA case destroyed <span class="jargon" data-def="Valence advantage: advantage on non-positional issues like competence, honesty, and effectiveness. AAP's entire brand was a valence advantage on honesty — once that was compromised, it had no ideological substitute.">valence advantage</span>. Purvanchali swing decisive.</td></tr>
+        <tr><td class="t-big">2020</td><td class="t-win" style="color:#0082C8">AAP · Kejriwal</td><td>62/70</td><td>CAA protests backdrop. AAP successfully <span class="jargon" data-def="Issue compartmentalisation: a campaign strategy where a party separates its governing record from controversial national issues to prevent negative spillover. AAP's 2020 strategy was textbook compartmentalisation — 'vote for development, not for CAA.'">compartmentalised</span> governance from national politics.</td></tr>
+        <tr><td class="t-big">2015</td><td class="t-win" style="color:#0082C8">AAP · Kejriwal</td><td>67/70</td><td>Historic. Free water, cheap electricity, Mohalla Clinics. India's most dramatic state-level anti-establishment mandate.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-haryana">
+    <div class="wrap">
+      <div class="sec-tag">90 Assembly · 10 LS · BJP Shock Win 2024</div>
+      <div class="sec-head">Haryana — <em>The Poll That Embarrassed Psephology</em></div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;max-width:700px;">Every major polling agency predicted Congress victory in October 2024. BJP won 48/90. This was India's single biggest opinion poll failure of the decade. The reason: <span class="jargon" data-def="Shy Tory effect (adapted): when voters do not reveal their true preferences to pollsters due to social desirability bias. In Haryana, Jat-dominated surveys over-represented Jat preferences; non-Jat OBC voters (who supported BJP's Nayab Saini) were systematically under-sampled.">sampling bias toward Jat communities</span> — pollsters over-surveyed Jat households while non-Jat OBC mobilisation behind Nayab Saini's BJP went unmeasured.</p>
+      <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Year</th><th>Winner</th><th>Seats</th><th>Context</th></tr></thead><tbody>
+        <tr><td class="t-big">2024</td><td class="t-win" style="color:#FF5C00">BJP · Nayab Saini</td><td>48/90</td><td>Non-Jat OBC consolidation + anti-incumbency paradox (all polls wrong). Nayab Saini's OBC identity as <span class="jargon" data-def="Descriptive representation effect: when a candidate shares group membership with voters, boosting that group's turnout and support even independent of policy. Saini's OBC identity generated an OBC descriptive representation effect for BJP.">descriptive representation</span>.</td></tr>
+        <tr><td class="t-big">2019</td><td class="t-win" style="color:#FF5C00">BJP minority govt</td><td>40/90</td><td>JJP (Dushyant) kingmaker — 10 seats, gave BJP govt. INC 31. Jat-non-Jat cleavage crystallising.</td></tr>
+        <tr><td class="t-big">2014</td><td class="t-win" style="color:#FF5C00">BJP first majority</td><td>47/90</td><td>Modi wave. First BJP majority in Haryana history. Congress 15 — worst ever.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="state-panel" id="sp-karnataka">
+    <div class="wrap">
+      <div class="sec-tag">224 Assembly · 28 LS · INC 2023</div>
+      <div class="sec-head">Karnataka — <em>The Guarantee State</em></div>
+      <div style="overflow-x:auto;margin-bottom:20px;"><table class="tbl"><thead><tr><th>Year</th><th>Winner</th><th>Seats</th><th>Context</th></tr></thead><tbody>
+        <tr><td class="t-big">2023</td><td class="t-win" style="color:#00A651">INC · Siddaramaiah</td><td>135/224</td><td>BJP "40% corruption" tag. Congress's <span class="jargon" data-def="Guarantee politics: binding pre-election promises (as opposed to aspirational manifesto pledges) that create contractual expectations. Karnataka's 5 guarantees (free electricity, cash transfers) created near-unconditional INC vote from beneficiaries.">guarantee politics</span> — 5 schemes including free power and ₹2,000/month for women heads — created a contractual voter relationship.</td></tr>
+        <tr><td class="t-big">2018</td><td class="t-win">BJP then INC+JDS</td><td>BJP 104</td><td>BJP largest but no majority. JDS-INC coalition (Kumaraswamy CM) fell to Operation Lotus after 14 months.</td></tr>
+      </tbody></table></div>
+      <div class="insight"><div class="insight-tag">Karnataka's Caste Triangle</div><div class="insight-text">Lingayat (~17%) = BJP's unbreakable base. Vokkaliga (~15%) = JDS base. Muslim (~13%) + OBC + Dalit = Congress/JDS territory. INC's 2023 win required <span class="jargon" data-def="Inter-group coalition building: forming a political alliance across multiple distinct social groups. INC's 2023 KA coalition required simultaneously holding OBC, Dalit, Muslim, and anti-BJP Lingayat votes — without which 135 seats was impossible.">inter-group coalition</span> combining non-BJP Lingayat, OBC Kuruba, Dalit, Muslim.</div></div>
+    </div>
+  </div>
+
+  <footer><div>States Module · Prajña</div><div>ECI · State Election Commissions · CSDS</div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CASTE ATLAS
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-caste">
+  <div style="padding:80px 52px 48px;background:var(--ink2);border-bottom:1px solid rgba(255,92,0,.1);">
+    <div class="eyebrow">The Real Algebra of Democracy</div>
+    <div class="display">Caste<br><em>Atlas</em></div>
+    <p class="subtitle">
+      <span class="jargon" data-def="Social cleavage (Lipset-Rokkan): a persistent division in society that generates stable political alignments. India's caste cleavage is the world's oldest and most complex — predating democracy by millennia, yet more salient in elections than class is in any Western democracy.">Caste cleavage</span> 
+      is not India's democratic aberration — it is its 
+      <span class="jargon" data-def="Structural determinant: a factor that shapes political outcomes at the systemic level, independent of individual choices or campaign events. Caste is India's primary structural determinant of electoral outcomes — more predictive than any other variable.">primary structural determinant</span>. 
+      More predictive than party programmes, more durable than leadership personalities, more elastic than economic conditions.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="sec-tag">Caste Architecture & Electoral Weight</div>
+    <div class="sec-head">India's <em>Hierarchical Social Architecture</em></div>
+    <div class="g4" style="margin-bottom:36px;">
+      <div class="dc"><span class="dc-num">~52%</span><div class="dc-tag">Post-Mandal estimate</div><div class="dc-title">OBC</div><div class="dc-body"><span class="jargon" data-def="Other Backward Classes: a constitutionally defined category of socially and educationally disadvantaged communities. The 27% central government reservation (Mandal) covers 3,743 OBC communities. Not a homogeneous group — internal hierarchy among OBCs replicates the caste system within the category.">Other Backward Classes</span>. The political prize that every party fights for. Not a monolith — Yadavs (~6%) vs Kurmi (~5%) vs Nishad vs Rajbhar. The internal OBC war is India's defining sub-political conflict.</div></div>
+      <div class="dc"><span class="dc-num" style="color:#1565C0">~16%</span><div class="dc-tag">Scheduled Castes</div><div class="dc-title">Dalit</div><div class="dc-body">84 reserved Lok Sabha seats. Ambedkarite consciousness vs BJP's <span class="jargon" data-def="Hindu social inclusion: BJP's attempt to include Dalits within the Hindu fold through symbolic recognition (Ambedkar statues, welfare schemes) while opposing radical anti-caste redistributive demands.">Hindu social inclusion</span> vs BSP's <span class="jargon" data-def="Separatist Dalit politics: the strategy of building an autonomous Dalit political force rather than aligning with upper-caste-led parties. BSP represents separatist Dalit politics — contrasted with INC's integrative approach.">separatist mobilisation</span>.</div></div>
+      <div class="dc"><span class="dc-num" style="color:#388E3C">~8%</span><div class="dc-tag">Scheduled Tribes</div><div class="dc-title">Adivasi</div><div class="dc-body">47 reserved LS seats. Anti-displacement politics, forest rights, mining resistance. JMM (Jharkhand), Congress and BJP all compete. <span class="jargon" data-def="Land alienation: the dispossession of tribal communities from their traditional lands through legal mechanisms (mining leases, forest acts, development projects). Adivasi politics is primarily land alienation politics — the central material grievance.">Land alienation</span> is the primary grievance.</div></div>
+      <div class="dc"><span class="dc-num" style="color:#FF9800">~24%</span><div class="dc-tag">Forward Castes</div><div class="dc-title">Upper Caste</div><div class="dc-body">Brahmin, Rajput, Kayastha, Bania, Jat, Maratha. Historically dominant. Post-Mandal moved en masse to BJP. Still over-represented in courts, civil services, media by 3-5x their population share — <span class="jargon" data-def="Elite reproduction: the persistence of social elites across generations through education, networks, and institutional capture. India's upper caste elite reproduction via IAS, judiciary, and media is among the most durable in democratic nations.">elite reproduction</span> persists.</div></div>
+    </div>
+
+    <div class="sec-tag">2024 CSDS-Lokniti Data</div>
+    <div class="sec-head"><em>Community-wise</em> Vote Share — 18th Lok Sabha</div>
+    <div style="overflow-x:auto;">
+    <table class="tbl" style="margin-bottom:36px;">
+      <thead><tr><th>Community</th><th>Pop %</th><th>BJP %</th><th>INC %</th><th>SP/Reg %</th><th>Swing vs 2019</th><th>Psephological Significance</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Brahmin</strong></td><td>~5%</td><td style="color:#FF5C00">58%</td><td>22%</td><td>20%</td><td class="t-neg">−4 BJP</td><td><span class="jargon" data-def="Brahmin defection: the historical tendency of Brahmins to shift away from the dominant party when it becomes too closely associated with lower-caste interests. UP Brahmins' mild 2024 defection from BJP may signal Yogi Adityanath's Rajput identity is creating Brahmin alienation.">Brahmin defection signal in UP</span> — Yogi's Rajput identity creating micro-friction.</td></tr>
+        <tr><td><strong>Bania/Jain</strong></td><td>~2%</td><td style="color:#FF5C00">72%</td><td>15%</td><td>13%</td><td>Stable</td><td>Most loyal BJP community — business interests + RSS ties. Electoral weight exceeds population due to campaign finance.</td></tr>
+        <tr><td><strong>Rajput</strong></td><td>~3%</td><td style="color:#FF5C00">62%</td><td>22%</td><td>16%</td><td class="t-neg">−3</td><td>UP Rajput alienation if Yogi's Rajput identity doesn't translate to policy. <span class="jargon" data-def="Martial community politics: communities with martial tradition (Rajput, Jat, Maratha) often have independent political demands related to military/police recruitment quotas, land rights, and reservation opposition.">Martial community politics</span>.</td></tr>
+        <tr><td><strong>Yadav (all)</strong></td><td>~6%</td><td>18%</td><td>26%</td><td style="color:#E53935">56%</td><td>+5 SP</td><td>Most consolidated OBC sub-caste. "Lal Topi" identity deeply entrenched. BJP penetration into Yadav vote remains at floor (~18%).</td></tr>
+        <tr><td><strong>Kurmi/Koeri</strong></td><td>~5%</td><td>44%</td><td>20%</td><td>36%</td><td class="t-neg">−6 BJP</td><td>Swing community. SP's PDA included Kurmi candidates. In Bihar, JDU base. Key sub-caste in UP-Bihar corridor.</td></tr>
+        <tr><td><strong>Non-Yadav OBC</strong></td><td>~20%</td><td>45%</td><td>20%</td><td>35%</td><td class="t-neg">−4 BJP</td><td>The decisive <span class="jargon" data-def="Marginal voter: a voter type that does not have strong partisan attachment and can swing between parties. Non-Yadav OBCs are India's marginal voters — whoever captures them wins.">marginal voter</span> category. BJP's competitive advantage came from capturing non-Yadav OBC 2014-2022. SP's PDA ate into this in 2024.</td></tr>
+        <tr><td><strong>Jatav SC</strong></td><td>~6%</td><td>17%</td><td>28%</td><td style="color:#E53935">55%</td><td class="t-pos">+8 SP/INC</td><td><span class="jargon" data-def="Strategic voting (tactical voting): voting for a less-preferred but more viable candidate/party to prevent a worse outcome. Jatav strategic voting in 2024 — abandoning BSP for SP-INC to defeat BJP — was the single biggest electoral behavioural shift.">Strategic voting</span> shift — BSP voters chose SP-INC to defeat BJP. BSP's suicidal isolation from INDIA bloc enabled this.</td></tr>
+        <tr><td><strong>Non-Jatav SC</strong></td><td>~10%</td><td style="color:#FF5C00">41%</td><td>25%</td><td>34%</td><td class="t-neg">−4</td><td>BJP's Dalit strategy focused here — Valmiki, Pasi, Dhobi, Khatik. Scheduled Caste sub-categorisation demand is from these communities who resent Jatav reservation dominance.</td></tr>
+        <tr><td><strong>Adivasi ST</strong></td><td>~8%</td><td>43%</td><td>28%</td><td>29%</td><td class="t-neg">−5</td><td>JMM's Hemant Soren's arrest and <span class="jargon" data-def="Solidarity voting: voting for a candidate primarily to express community solidarity and identity, especially when the community is under perceived threat. Jharkhand's tribal vote for JMM despite Soren's arrest was solidarity voting overriding rational choice.">solidarity voting</span> impact felt in Jharkhand/Chhattisgarh.</td></tr>
+        <tr><td><strong>Muslim</strong></td><td>~14%</td><td>8%</td><td>34%</td><td style="color:#E53935">58%</td><td>−3 BJP</td><td><span class="jargon" data-def="Consolidation voting: when a minority group votes near-uniformly for the party they perceive as most protective of their interests. India's Muslims practise consolidation voting — but their consolidation is behind different parties in different states (TMC in WB, SP in UP, INC in Delhi).">Consolidation voting</span> at near-maximum. Local variation: TMC in WB, SP in UP, INC in Delhi. Increasingly <span class="jargon" data-def="Tactical flexibility: adapting vote to local electoral context rather than uniform national preference. Muslim tactical flexibility is sophisticated — voting for the strongest anti-BJP candidate at constituency level, not party-level.">tactically flexible</span> at constituency level.</td></tr>
+        <tr><td><strong>Sikh</strong></td><td>~2%</td><td>16%</td><td>24%</td><td>60% AAP/SAD</td><td>Stable</td><td>Punjab's <span class="jargon" data-def="Community memory: collective political consciousness of historical events (1984 riots, farm laws, Khalistan) that shapes voting. Sikh community memory of 1984 anti-Sikh riots (INC) and 2020 farm laws (BJP) creates double rejection — explaining AAP's Punjab sweep.">community memory</span> of both 1984 (INC) and farm laws (BJP) creates double-rejection dynamic — AAP's entry explained by this.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="sec-tag">The Mandal Revolution — Then & Now</div>
+    <div class="sec-head"><em>OBC Political Awakening</em> 1953–2026</div>
+    <div class="g2">
+      <div class="tl">
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1953</div><div class="tl-head">Kalelkar Commission (Suppressed)</div><div class="tl-text">First Backward Classes Commission. Identifies OBC as distinct category requiring state support. Nehru refuses implementation — fears cementing caste identity. <span class="jargon" data-def="State reluctance to implement caste-based policies: Nehru's refusal to implement Kalelkar reflects liberal anxiety about recognising caste as a political category — the tension between modernist 'caste-blind' ideology and the social reality of caste discrimination.">Liberal anti-caste anxiety</span> vs social justice imperative.</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1979</div><div class="tl-head">Mandal Commission Formed</div><div class="tl-text">BP Mandal's survey of 3,743 OBC communities. Finds 52% of India is OBC. Recommends 27% central reservation. Shelved by Indira Gandhi (1980) and Rajiv Gandhi (1984-89) — Congress feared OBC reservation would undermine its Brahmin-Muslim-Dalit coalition.</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Aug 7, 1990</div><div class="tl-head">VP Singh Implements Mandal</div><div class="tl-text"><span class="jargon" data-def="Counter-mobilisation: a political strategy of activating one identity group to neutralise another's mobilisation. Advani's simultaneous Rath Yatra (Hindu consolidation against Mandal's Muslim-OBC implications) was counter-mobilisation — Mandir answering Mandal.">Counter-mobilisation</span>: Advani's Rath Yatra responds. India's two permanent cleavages — caste and religion — activated simultaneously. Self-immolations. Student protests. India's deepest political earthquake since Partition.</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1992</div><div class="tl-head">Indra Sawhney Judgment</div><div class="tl-text">9-judge SC bench upholds 27% OBC reservation. Adds 50% ceiling + creamy layer exclusion. Constitutional settlement of Mandal. OBC reservation now constitutionally embedded — BJP's electoral success despite RSS's historical anti-reservation stance is a remarkable ideological flexibility.</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2023</div><div class="tl-head">Bihar Caste Census</div><div class="tl-text">63% OBC. National data released by Nitish-Tejashwi government (before political split). INDIA bloc demands national caste census. SC directs sub-categorisation of OBC reservation (Punnaiah judgment 2024 — Pasi vs Yadav within SC reservation). The arithmetic of Mandal enters Phase II.</div></div>
+      </div>
+      <div>
+        <div class="insight" style="margin-bottom:16px;"><div class="insight-tag">The BJP Paradox on Caste</div><div class="insight-text">BJP emerged from the RSS, which historically opposed caste-based reservations as divisive. Yet BJP under Modi actively expanded OBC welfare, created OBC commissions, and used OBC identity (Modi as Ghanchi OBC, Nayab Saini as Ahir OBC) for electoral representation. This is textbook <span class="jargon" data-def="Ideological accommodation: when a party modifies its ideological positions to accommodate the preferences of new voter groups, without explicitly abandoning its core identity. BJP's OBC accommodation doesn't abandon Hindutva — it reframes OBC identity as part of the Hindu identity, making both compatible.">ideological accommodation</span> — RSS anti-reservation ideology subordinated to electoral necessity.</div></div>
+        <div class="insight"><div class="insight-tag">Sub-Caste Wars — The Next Frontier</div><div class="insight-text">Within OBC: Yadavs (~18% of OBC seats captured historically) vs non-Yadavs demanding sub-categorisation. Within SC: Jatavs (~50% of SC reservation captured) vs non-Jatavs (Pasi, Valmiki, Khatik). The <span class="jargon" data-def="Dominant sub-caste capture: when the numerically strongest sub-caste within a reserved category captures a disproportionate share of that category's reserved seats and government jobs. Jatavs within SC and Yadavs within OBC are the classic examples.">dominant sub-caste capture</span> problem is generating a counter-movement that may fundamentally reshape India's reservation architecture by 2030.</div></div>
+        <div class="insight warn" style="margin-top:16px;"><div class="insight-tag">Religion as Cross-Cutting Variable</div><div class="insight-text">Hindu nationalism attempts to create a <span class="jargon" data-def="Superordinate identity: an identity that encompasses and transcends sub-group identities. BJP's Hindutva attempts to make 'Hindu' supersede 'Yadav', 'Dalit', 'Kurmi' — a superordinate identity project. It partially succeeds (2019) and partially fails (2024).">superordinate Hindu identity</span> overriding caste cleavages. This works until redistribution becomes salient. When voters face economic insecurity, job scarcity, or caste-specific grievances — the caste cleavage reasserts itself over religious solidarity. 2024 showed this reassertion.</div></div>
+      </div>
+    </div>
+  </div>
+  <footer><div>Caste Atlas · Prajña</div><div>CSDS Lokniti NES 2024 · Bihar Caste Survey 2023 · Census 2011</div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     POLITICAL ERAS
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-eras">
+  <div style="padding:80px 52px 48px;background:var(--ink2);border-bottom:1px solid rgba(255,92,0,.1);">
+    <div class="eyebrow">Regime Theory · 1947–2026</div>
+    <div class="display">Seven<br><em>Eras</em></div>
+    <p class="subtitle">India's democracy has not been a single continuous story but seven distinct 
+    <span class="jargon" data-def="Political regime: a set of institutions, rules, and norms governing how political power is acquired, exercised, and transferred. Regime change occurs when these rules fundamentally shift — as when India moved from Congress dominant-party to pluralist coalition to BJP majoritarian.">regime types</span>, 
+    each with its own 
+    <span class="jargon" data-def="Legitimacy basis (Weber): the foundation on which a government claims the right to rule. Traditional (custom), charismatic (personal), or legal-rational (law/constitution). Indian regimes have mixed all three — Nehru (legal-rational + charismatic), Indira (charismatic), Vajpayee (legal-rational), Modi (charismatic + legal-rational).">legitimacy basis</span>, 
+    dominant <span class="jargon" data-def="Policy paradigm: a dominant set of assumptions about what policies are feasible, desirable, and legitimate in a given era. India shifted from Nehruvian socialism to liberalisation to welfare-nationalism across three paradigm shifts.">policy paradigm</span>, 
+    and structural contradictions that ended it.</p>
+  </div>
+
+  <div style="position:sticky;top:var(--nav-h);z-index:100;background:rgba(10,7,4,.95);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,92,0,.1);">
+    <div style="display:flex;overflow-x:auto;">
+      <div class="etab active" onclick="showEra('nehru',this)">1947–64 · Nehru</div>
+      <div class="etab" onclick="showEra('indira',this)">1966–84 · Indira</div>
+      <div class="etab" onclick="showEra('rajiv',this)">1984–96 · Rajiv/Rao</div>
+      <div class="etab" onclick="showEra('coalition',this)">1996–2004 · Coalition</div>
+      <div class="etab" onclick="showEra('upa',this)">2004–14 · UPA</div>
+      <div class="etab" onclick="showEra('modi',this)">2014–2026 · Modi</div>
+      <div class="etab" onclick="showEra('compare',this)">Comparative Matrix</div>
+    </div>
+  </div>
+
+  <div class="era-panel active" id="era-nehru">
+    <div class="wrap">
+      <div class="sec-tag">1947–1964 · 17 Years</div>
+      <div class="sec-head">The <em>Nehruvian</em> Consensus</div>
+      <div class="g2" style="margin-bottom:28px;">
+        <div>
+          <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;">
+            Nehru's India operated under a clear 
+            <span class="jargon" data-def="Governing consensus: a shared understanding among political elites about the boundaries of legitimate policy. Nehru's 'socialist pattern of society' was India's first governing consensus — even the nascent Hindu right and communist opposition broadly accepted it in the 1950s.">governing consensus</span>: 
+            secular democracy, mixed economy, Non-Alignment. The Congress party functioned as a 
+            <span class="jargon" data-def="Syncretic party: a party that absorbs and synthesises contradictory ideological tendencies rather than adopting a clear programmatic position. Congress 1947-69 was explicitly syncretic — it contained Hindu nationalists, Marxists, liberals, and feudal lords simultaneously.">syncretic political vehicle</span> 
+            for the independence coalition rather than an ideological party. Rajni Kothari's "Congress system" described how Congress coopted every opposition tendency through patronage and inclusion — making genuine opposition impossible without social fragmentation.<br><br>
+            The system's fatal flaw: <span class="jargon" data-def="Institutionalisation deficit: when a political system's stability depends on a single charismatic leader rather than durable institutions. Nehru's personal authority was the glue of the Congress system — without him, it fragmented within 8 years.">institutionalisation deficit</span>. 
+            The system was Nehru, not the party. His death triggered immediate succession struggle and eventual split.
+          </p>
+          <div class="insight"><div class="insight-tag">Nehru's Institutional Contribution</div><div class="insight-text">India's five democratic institutions that survived 79 years (Election Commission, Supreme Court, free press, federal structure, Parliament) were all institutionalised under Nehru. His successors inherited the <span class="jargon" data-def="Institutional resilience: the capacity of institutions to withstand political pressure and maintain their autonomous functions. India's institutional resilience — tested by Emergency, competitive authoritarianism — reflects Nehru's foundational investment.">institutional resilience</span> he created — and some actively tried to undermine it.</div></div>
+        </div>
+        <div>
+          <div class="g2" style="gap:1px;background:rgba(255,255,255,.04);">
+            <div class="dc"><div class="dc-tag">Policy Paradigm</div><div class="dc-title">Nehruvian Socialism</div><div class="dc-body">Import substitution, Five Year Plans, PSU commanding heights, non-alignment. Deliberately non-market. "Hindu rate of growth" (~3.5%) criticised in hindsight but provided industrial foundation.</div></div>
+            <div class="dc"><div class="dc-tag">Legitimacy Type</div><div class="dc-title">Legal-Rational + Charismatic</div><div class="dc-body">Constitutional framework (legal-rational) combined with Nehru's global stature as independence leader (charismatic). Unusually stable dual legitimacy.</div></div>
+            <div class="dc"><div class="dc-tag">Fatal Contradiction</div><div class="dc-title">1962 China War</div><div class="dc-body">Exposed defence unpreparedness. Destroyed the legitimacy of non-alignment as security strategy. Nehru's "Hindi-Chini bhai-bhai" collapsed. He died 18 months later — a broken man.</div></div>
+            <div class="dc"><div class="dc-tag">Long Shadow</div><div class="dc-title">The "Idea of India"</div><div class="dc-body">Nehru's pluralist, secular republic remains the explicit counter-vision to BJP's Hindu Rashtra. Every Indian election is at some level a referendum on Nehru's vs the RSS's India.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="era-panel" id="era-indira">
+    <div class="wrap">
+      <div class="sec-tag">1966–1984 · Deinstitutionalisation</div>
+      <div class="sec-head"><em>Indira's</em> Authoritarian Turn</div>
+      <div class="g2" style="margin-bottom:28px;">
+        <div>
+          <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;">
+            Indira Gandhi's era is best understood through the lens of 
+            <span class="jargon" data-def="Deinstitutionalisation: the deliberate weakening of independent institutions (courts, civil service, legislature, media) to concentrate power in an executive leader. Indira's 'committed judiciary', 'committed civil service', and Emergency are the paradigm case of democratic deinstitutionalisation.">deinstitutionalisation</span>. 
+            She systematically subordinated the judiciary ("committed judiciary"), civil service, Congress party organisation, and media to personal authority. Samuel Huntington called this 
+            <span class="jargon" data-def="Praetorian politics: a political order where social forces act directly in the political sphere without institutional mediation. Indira replaced institutional politics with direct mass-leader relationships, creating a praetorian style where personal loyalty replaced institutional procedure.">praetorianism</span> 
+            — institutions replaced by personal loyalty networks.<br><br>
+            The Emergency (1975-77) was the logical end-point: when the Allahabad High Court challenged her personal authority, she suspended the institutional order that permitted such challenge. Yet India's institutional resilience — 
+            <span class="jargon" data-def="Democratic backsliding reversal: the restoration of democratic norms after a period of authoritarian regression. India 1977 is one of history's most complete reversals of democratic backsliding — elections held, Indira voted out, institutions restored within months.">the 1977 reversal</span> — 
+            demonstrated Nehru's institutional investments were more durable than Indira's assault.
+          </p>
+          <div class="insight warn"><div class="insight-tag">The Emergency's Lasting Damage</div><div class="insight-text">Beyond the immediate violations, the Emergency established dangerous precedents: Presidents can proclaim emergency on PM's advice alone; Parliament can amend constitution to protect a sitting PM; "Committed" courts can be packed; press censorship has constitutional sanction. These precedents were not fully reversed — they remain constitutional possibilities.</div></div>
+        </div>
+        <div class="tl" style="margin-top:0;">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1969</div><div class="tl-head">Bank Nationalisation + Congress Split</div><div class="tl-text">Defeats Syndicate through populist appeal. Nationalises 14 banks — <span class="jargon" data-def="Electoral populism: policy decisions designed to deliver immediate political benefits to electoral majorities rather than long-term economic efficiency. Bank nationalisation was electoral populism — economically questionable but politically transformative.">electoral populism</span> operationalised.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Dec 1971</div><div class="tl-head">Bangladesh War — Durga</div><div class="tl-text">93,000 Pakistani POWs. Bangladesh created. Indira dubbed "Durga." India's peak 
+          <span class="jargon" data-def="Hard power: the use of military force or economic coercion to achieve political objectives. The 1971 war was India's most successful hard power deployment — decisive military victory with clear political objective.">hard power</span> moment.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Jun 25, 1975</div><div class="tl-head">Emergency Declared</div><div class="tl-text">Democracy suspended. Opponents jailed. Press censored. Sanjay Gandhi's forced sterilisations. 
+          <span class="jargon" data-def="Constitutional coup: using legal/constitutional mechanisms to establish authoritarian rule. Indira's Emergency used India's own constitution — Article 352 — to suspend itself. A constitutional coup.">Constitutional self-coup</span>.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Jun 1984</div><div class="tl-head">Operation Blue Star + Assassination</div><div class="tl-text">Army in Golden Temple. 492+ killed. Sikh outrage. October 31: Sikh bodyguards assassinate Indira. 3,000 Sikhs killed in Delhi riots — Congress leaders implicated. Rajiv's 404-seat sympathy mandate follows.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="era-panel" id="era-rajiv">
+    <div class="wrap">
+      <div class="sec-tag">1984–1996 · Technology + Contradictions + LPG</div>
+      <div class="sec-head">Rajiv, Rao & the <em>Three Earthquakes</em></div>
+      <div class="g3" style="margin-bottom:28px;">
+        <div class="dc"><div class="dc-tag">Technology Revolution (Rajiv)</div><div class="dc-title">India's Digital Foundation</div><div class="dc-body">Sam Pitroda's PCO telecom revolution. NASSCOM 1988. Computer policy. Today's $250bn IT industry traces to 1986-89 decisions. <span class="jargon" data-def="Path dependency: the principle that early decisions constrain future options. India's IT industry path dependency from Rajiv's software-first policy explains why India became a services powerhouse rather than manufacturing exporter — a path dependent on 1986 choices.">Path dependency</span> in action — early software policy shaped the entire industry trajectory.</div></div>
+        <div class="dc"><div class="dc-tag">Structural Adjustment (Rao-Manmohan)</div><div class="dc-title">1991 LPG Reforms</div><div class="dc-body"><span class="jargon" data-def="Externally induced reform: policy change forced by external financial crisis rather than domestic political consensus. India's 1991 reforms were induced by BoP crisis and IMF conditionality — making them politically feasible (crisis created reform window) but economically partial (concessions to vested interests).">Crisis-induced reform</span>. BoP crisis: gold pledged. Manmohan Singh's budget: licensing abolished, FDI opened. "Best budget India never wanted." 8%+ growth era begins. But reforms stall post-crisis — <span class="jargon" data-def="Reform fatigue: the tendency for economic liberalisation to lose political momentum once the immediate crisis passes. India's 1991 reforms were incomplete — agriculture, labour, and land reforms deferred indefinitely, creating structural rigidities.">reform fatigue</span> means second-generation reforms never happened.</div></div>
+        <div class="dc"><div class="dc-tag">The Babri Watershed</div><div class="dc-title">Dec 6, 1992</div><div class="dc-body">Babri Masjid demolished. Rao government watches. 2,000 killed in riots. BJP state governments dismissed. The event that permanently 
+        <span class="jargon" data-def="Political polarisation: the process by which a society divides into two opposing camps with less ideological overlap. Babri 1992 permanently polarised Indian politics along the Hindu-Muslim axis — making religious identity salient in every subsequent election.">polarised</span> 
+        Indian politics along Hindu-Muslim lines. BJP goes from 120 to 161 seats in 1996. Hindutva as electoral force validated.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="era-panel" id="era-coalition">
+    <div class="wrap">
+      <div class="sec-tag">1996–2004 · Mandal-Mandir-Market</div>
+      <div class="sec-head"><em>Coalition</em> Democracy — India's Pluralist Peak</div>
+      <div class="g2" style="margin-bottom:28px;">
+        <div>
+          <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;">
+            1996-2004 was India's most genuine 
+            <span class="jargon" data-def="Consociational democracy (Lijphart): a system where elites from opposing segments (religious, ethnic, regional) share power through grand coalitions, proportionality, mutual veto, and autonomy. India's coalition era (1996-2004) was consociational — Vajpayee's 24-party NDA required constant elite bargaining across regional and caste divisions.">consociational democracy</span>. 
+            No single party could govern alone. Regional parties became 
+            <span class="jargon" data-def="Veto players (Tsebelis): political actors whose agreement is necessary for policy change. The more veto players, the less policy change. Coalition-era India had 8-12 veto players — explaining why economic reforms stalled and Hindu nationalist agenda couldn't advance.">veto players</span>, 
+            making both economic reforms and religious nationalism politically impossible to advance unilaterally. 
+            Vajpayee's NDA was forced to be moderate — the <span class="jargon" data-def="Coalition discipline paradox: a party with radical ideology is constrained by coalition partners to govern moderately. BJP's Vajpayee government was more moderate than its manifesto because coalition partners (including non-Hindu and secular allies) imposed discipline.">coalition discipline paradox</span> 
+            making BJP more moderate than its manifesto.<br><br>
+            PV Narasimha Rao is India's most under-appreciated PM — a minority government that delivered LPG reforms, managed Babri aftermath, and kept the republic intact. The <span class="jargon" data-def="Statesman-ship vs populism contrast: statesmanship involves making difficult decisions that are costly in the short run but beneficial long-term. Rao's economic reforms were statesmanship — deeply unpopular with RSS/left but transformative for India.">quiet statesman</span> 
+            whose legacy was obscured by dynastic politics.
+          </p>
+          <div class="insight"><div class="insight-tag">Kargil 1999 — India's Finest Strategic Restraint</div><div class="insight-text">Vajpayee's decision not to cross the Line of Control — despite military pressure and public opinion — was India's best strategic decision in 30 years. <span class="jargon" data-def="Escalation dominance: the ability to control the tempo and intensity of conflict escalation, preventing an adversary from raising stakes beyond manageable levels. By not crossing LoC, India maintained escalation dominance — winning tactically while isolating Pakistan internationally.">Escalation dominance</span> without escalation. Pakistan internationally isolated. India won the narrative war decisively. Clinton called Pakistan a terrorist state.</div></div>
+        </div>
+        <div>
+          <div class="g2" style="gap:1px;background:rgba(255,255,255,.04);">
+            <div class="dc"><div class="dc-tag">Mandal Revolution</div><div class="dc-title">VP Singh 1990</div><div class="dc-body">27% OBC reservation. India's political 
+            <span class="jargon" data-def="Watershed moment: an event so transformative that it permanently divides political history into before and after. VP Singh's Mandal announcement is Indian politics' clearest watershed — every party's caste strategy changed within months.">watershed</span>. 
+            SP, BSP, RJD all born from this moment. BJP's Hindutva response (Rath Yatra) equally watershed.</div></div>
+            <div class="dc"><div class="dc-tag">Nuclear Deterrence</div><div class="dc-title">Pokhran-II 1998</div><div class="dc-body">Five nuclear tests. CIA missed it. India's <span class="jargon" data-def="Deterrence theory: the prevention of conflict through credible threat of retaliation. India's minimum credible deterrence doctrine (established post-Pokhran) shapes the India-Pakistan-China triangle.">minimum credible deterrence</span> doctrine established. Strategic autonomy formalized.</div></div>
+            <div class="dc"><div class="dc-tag">Economic</div><div class="dc-title">"India Shining" Failure</div><div class="dc-body">NDA's 2004 early election gamble — <span class="jargon" data-def="Urban-rural consumption gap: the difference in living standards between urban and rural populations. India Shining captured the aspirations of urban India while rural India's relative deprivation became the political backlash that defeated NDA.">urban-rural consumption gap</span> created relative deprivation. Rural India voted against its own GDP growth.</div></div>
+            <div class="dc"><div class="dc-tag">Governance Model</div><div class="dc-title">Vajpayee's Coalitionism</div><div class="dc-body">24-party NDA — the largest coalition India ever governed with. <span class="jargon" data-def="Portfolio allocation: the distribution of ministerial positions among coalition partners. Coalition theory predicts proportional allocation based on seat share — Vajpayee followed this with disciplined implementation.">Proportional portfolio allocation</span>. 5-year stability.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="era-panel" id="era-upa">
+    <div class="wrap">
+      <div class="sec-tag">2004–2014 · Welfare State + Scams</div>
+      <div class="sec-head">The <em>UPA Decade</em> — Promise & Betrayal</div>
+      <div class="g3" style="margin-bottom:28px;">
+        <div class="dc"><div class="dc-tag">Programmatic Policy Success</div><div class="dc-title">MGNREGA + RTI</div><div class="dc-body">
+          <span class="jargon" data-def="Programmatic politics: distributing benefits according to transparent, universal criteria rather than personal/partisan relationships. MGNREGA is programmatic — any rural household gets 100 days employment as a legal right, regardless of vote or connection.">Programmatic welfare</span> 
+          at scale. MGNREGA: 100 days guaranteed employment. RTI: first systematic accountability mechanism. Both created by civil society pressure (<span class="jargon" data-def="NAC (National Advisory Council): Sonia Gandhi's informal policy body including civil society activists like Aruna Roy, Jean Drèze, Harsh Mander. NAC represented an unusual experiment in institutionalised civil society influence on government policy.">NAC</span> process). BJP expanded both rather than dismantling them.
+        </div></div>
+        <div class="dc"><div class="dc-tag">Political Economy of Scams</div><div class="dc-title">2G, Coalgate, CWG</div><div class="dc-body">
+          <span class="jargon" data-def="Rent-seeking: using political/regulatory power to extract economic value without creating value. 2G allocation was rent-seeking at national scale — regulatory discretion monetised for political gain.">Rent-seeking</span> 
+          at its most visible. 2G Spectrum: Raja-DMK patronage. Coalgate: Congress-private sector nexus. CAG's accounting methodology was disputed but the political damage was total. Manmohan Singh's silence — <span class="jargon" data-def="Agency slack: when an agent (PM) fails to use the full authority available to prevent principal (party) behaviour. Manmohan's failure to discipline coalition partners created agency slack that destroyed his legacy.">agency slack</span> in coalition management.
+        </div></div>
+        <div class="dc"><div class="dc-tag">The Anti-Politics Reaction</div><div class="dc-title">IAC → AAP → Modi</div><div class="dc-body">
+          Anna Hazare's 2011 movement represented 
+          <span class="jargon" data-def="Anti-political sentiment: diffuse public hostility toward professional politicians, parties, and the political establishment. Anti-political sentiment is often the precursor to populist breakthrough — it creates the demand for 'outsider' leaders.">anti-political sentiment</span> 
+          at peak saturation. Kejriwal operationalised it into AAP; BJP absorbed it into Modi's "outsider" anti-corruption narrative. Both 2015 Delhi and 2014 national elections were products of the same disgust energy, channelled by different leaders.
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="era-panel" id="era-modi">
+    <div class="wrap">
+      <div class="sec-tag">2014–2026 · Competitive Authoritarianism?</div>
+      <div class="sec-head">The <em>Modi Era</em> — Welfare Nationalism</div>
+      <div class="g2" style="margin-bottom:28px;">
+        <div>
+          <p style="color:var(--muted);line-height:1.9;margin-bottom:20px;">
+            The most analytically contested era. Steven Levitsky and Lucan Way's framework of 
+            <span class="jargon" data-def="Competitive authoritarianism: a hybrid regime where formal democratic institutions exist and elections are held, but incumbents systematically abuse state resources, harass opposition, and constrain media to gain advantage. Not dictatorship, but not liberal democracy either. India under Modi fits several (though not all) criteria.">competitive authoritarianism</span> 
+            is increasingly applied to Modi's India: elections remain genuinely competitive, but institutions are pressured, opposition leaders arrested, and media self-censors. Freedom House downgraded India from "Free" to "Partly Free" in 2021.<br><br>
+            Economically, the Modi model represents 
+            <span class="jargon" data-def="Developmental nationalism: an ideology combining economic nationalism (protectionism, industrial policy, domestic champion firms) with welfare statism (direct benefit transfers, food security) and majoritarian national identity. Different from both neoliberalism and socialist models.">developmental nationalism</span> 
+            — infrastructure + PLI manufacturing + welfare transfers. Infrastructure spending at GDP% has no modern precedent in India. But unemployment and wage stagnation persist despite 6%+ growth — the 
+            <span class="jargon" data-def="Jobless growth: economic growth without proportional employment creation. India's post-2014 growth has been structurally jobless — capital intensive, services-dominated, excluding the 10M annual entrants to the labour market.">jobless growth paradox</span>.
+          </p>
+          <div class="insight warn"><div class="insight-tag">The Legitimacy Question</div><div class="insight-text">
+            Modi's governance raises what 
+            <span class="jargon" data-def="Democratic erosion (Levitsky-Ziblatt): the gradual weakening of democratic norms and institutions from within by elected leaders, rather than sudden coup. Erosion is harder to reverse than coup — each step seems individually small and legally defensible.">democratic erosion scholars</span> 
+            call the "slow burn" — each institutional pressure seems individually defensible but cumulatively shifts the system. Electoral bonds (SC struck down), ED/CBI opposition arrests, media ownership consolidation, governor misuse — no single act is Emergency-level, but the pattern matters.
+          </div></div>
+        </div>
+        <div class="tl">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Nov 2016</div><div class="tl-head">Demonetisation</div><div class="tl-text"><span class="jargon" data-def="Shock therapy (economic policy): sudden, rapid economic change as opposed to gradualism. Demonetisation was economic shock therapy — instantaneous invalidation of 86% of currency. Unlike Eastern Europe's shock therapy, India's had no clear economic rationale or implementation plan.">Monetary shock therapy</span>. 86% of currency invalidated. GDP growth fell. RBI data: 99%+ of banned notes returned (defeating the stated purpose). Yet politically unscathed — perceived as anti-corruption sacrifice.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Aug 2019</div><div class="tl-head">Article 370 Abrogation</div><div class="tl-text">J&K bifurcated. RSS dream fulfilled. SC upholds. <span class="jargon" data-def="State transformation: changing the constitutional/legal status of a territory or sub-unit. J&K's bifurcation from state to UT is India's most significant state transformation since 1956 State Reorganisation Act.">State transformation</span> via constitutional amendment. Democracy restored 2024 (NC wins).</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Jan 2024</div><div class="tl-head">Ram Mandir</div><div class="tl-text">32-year RSS project fulfilled. Modi in priestly role. Yet Faizabad (Ayodhya) constituency lost to SP — proving <span class="jargon" data-def="Issue ownership limits: even when a party 'owns' an issue (voters trust it most on that issue), that ownership does not automatically translate into votes if other concerns dominate voter calculus.">issue ownership limits</span> when economic anxiety overrides symbolic politics.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Jun 2024</div><div class="tl-head">Coalition Constrained</div><div class="tl-text">BJP 240 — below majority. <span class="jargon" data-def="Coalition constraint: when a dominant party is forced into coalition dependence, reducing its policy autonomy. BJP's 2024 transition from single-party dominance to coalition dependency is the most significant Indian political structural change since 2004.">Coalition constraint</span> fundamentally changes BJP's governance calculus — Hindutva agenda moderated by TDP and JDU's secular preferences.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="era-panel" id="era-compare">
+    <div class="wrap">
+      <div class="sec-tag">Cross-Era Structural Comparison</div>
+      <div class="sec-head"><em>Regime Matrix</em> — 7 Eras × 8 Dimensions</div>
+      <div style="overflow-x:auto;"><table class="tbl">
+        <thead><tr><th>Era</th><th>Regime Type</th><th>Legitimacy Basis</th><th>Economic Model</th><th>Democratic Health</th><th>Opposition</th><th>Caste Politics</th><th>Policy Paradigm</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Nehru 1947–64</strong></td><td>Dominant party</td><td>Legal-rational + charismatic</td><td>Nehruvian socialism</td><td style="color:#4CAF50">High — institution building</td><td>Fragmented, ineffective</td><td>Minimal — caste muted</td><td>Secular social democracy</td></tr>
+          <tr><td><strong>Indira 1966–84</strong></td><td>Personalised dominant party</td><td>Charismatic-populist</td><td>More socialist + nationalisation</td><td style="color:#E53935">Low — Emergency 1975-77</td><td>Rising (Janata 1977)</td><td>Emerging — bank nationalisation tool</td><td>Populism + deinstitutionalisation</td></tr>
+          <tr><td><strong>Rajiv-Rao 1984–96</strong></td><td>Declining party + coalition emergence</td><td>Technocratic + crisis</td><td>LPG reforms 1991</td><td style="color:#FF9800">Medium — institutional recovery</td><td>Rising (BJP, regional)</td><td>Explosion — Mandal + Babri</td><td>Liberalisation under duress</td></tr>
+          <tr><td><strong>Coalition 1996–2004</strong></td><td>Pluralist multiparty</td><td>Electoral mandate (diffuse)</td><td>Post-liberalisation growth</td><td style="color:#4CAF50">High — consociational</td><td>Competitive, multiple veto players</td><td>Mature — caste parties normalised</td><td>Coalitional pragmatism</td></tr>
+          <tr><td><strong>UPA 2004–14</strong></td><td>Coalition (dominant wing)</td><td>Programmatic welfare</td><td>High growth + MGNREGA</td><td style="color:#4CAF50">Good — RTI, NAC</td><td>Strong BJP as opposition</td><td>Sophisticated census demands</td><td>Welfare developmental state</td></tr>
+          <tr><td><strong>Modi-I/II 2014–24</strong></td><td>Majoritarian single-party</td><td>Charismatic-populist + legal</td><td>Welfare nationalism + infra</td><td style="color:#FF9800">Declining — competitive auth. trends</td><td>Weakest since 1984</td><td>BJP's cross-caste Hindu coalition</td><td>Developmental nationalism</td></tr>
+          <tr><td><strong>Modi-III 2024–</strong></td><td>Constrained coalition</td><td>Weakened charismatic + legal</td><td>Coalition compromise emerging</td><td style="color:#FF9800">Continued pressure, coalition moderates</td><td>INDIA bloc 233 — strongest since 2004</td><td>Caste census resurgent; PDA model</td><td>Contested — welfare vs reform</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <footer><div>Political Eras · Prajña</div><div>Rajni Kothari · Samuel Huntington · Levitsky-Way · Granville Austin</div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     STRATEGY TOOLS — INTERACTIVE LAB
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-tools">
+  <div style="padding:80px 52px 48px;background:var(--ink2);border-bottom:1px solid rgba(255,92,0,.1);">
+    <div class="eyebrow">Interactive Electoral Intelligence</div>
+    <div class="display">Strategy<br><em>Lab</em></div>
+    <p class="subtitle">Live tools for scenario planning, coalition modelling, and electoral forecasting. Click parties to build coalitions, drag sliders to simulate swings. Think like a top political consultant.</p>
+  </div>
+
+  <!-- TOOL 1: COALITION BUILDER -->
+  <div class="wrap">
+    <div class="tool-wrapper">
+      <div class="sec-tag">Interactive Tool 1</div>
+      <div class="tool-title">2024 Coalition Builder</div>
+      <div class="tool-sub">Click parties to assign to NDA / INDIA / Third Front · Live majority counter</div>
+
+      <div class="coalition-scoreboard">
+        <div class="cscore"><div class="cscore-num" style="color:#FF5C00" id="nda-count">0</div><div class="cscore-label">NDA</div></div>
+        <div class="cscore" style="position:relative;overflow:visible;">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--saffron);margin-bottom:4px">MAJORITY = 272</div>
+          <div class="majority-bar"><div class="majority-line"></div><div id="nda-bar" style="height:8px;background:#FF5C00;border-radius:4px;transition:width .5s;width:0%"></div></div>
+          <div class="majority-bar" style="margin-top:4px;"><div class="majority-line"></div><div id="ind-bar" style="height:8px;background:#00A651;border-radius:4px;transition:width .5s;width:0%"></div></div>
+        </div>
+        <div class="cscore"><div class="cscore-num" style="color:#00A651" id="ind-count">0</div><div class="cscore-label">INDIA</div></div>
+      </div>
+
+      <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Click party → cycles NDA → INDIA → THIRD FRONT → UNASSIGNED</div>
+      <div class="coalition-grid" id="coalition-parties"></div>
+      <div id="coalition-verdict" style="margin-top:20px;padding:16px 20px;background:rgba(255,92,0,.06);border-left:2px solid var(--saffron);font-size:12px;color:var(--bone);line-height:1.8;display:none;"></div>
+    </div>
+
+    <!-- TOOL 2: SEAT SIMULATOR -->
+    <div class="tool-wrapper">
+      <div class="sec-tag">Interactive Tool 2</div>
+      <div class="tool-title">2029 Seat Simulator</div>
+      <div class="tool-sub">Adjust swing variables to project next general election outcomes</div>
+      <div class="sim-controls">
+        <div>
+          <div class="sim-label">BJP Vote Swing <span id="bjp-swing-val" style="color:var(--saffron)">±0%</span></div>
+          <input type="range" class="sim-slider" id="bjp-swing" min="-10" max="10" value="0" oninput="runSimulator()">
+          <div style="font-size:9px;color:var(--muted);margin-top:6px;">Current: 36.6% base → projected: <span id="bjp-proj-pct" style="color:var(--bone)">36.6%</span></div>
+        </div>
+        <div>
+          <div class="sim-label">INC Vote Swing <span id="inc-swing-val" style="color:#00A651">±0%</span></div>
+          <input type="range" class="sim-slider" id="inc-swing" min="-5" max="10" value="0" oninput="runSimulator()" style="accent-color:#00A651">
+          <div style="font-size:9px;color:var(--muted);margin-top:6px;">Current: 21.2% base → projected: <span id="inc-proj-pct" style="color:var(--bone)">21.2%</span></div>
+        </div>
+        <div>
+          <div class="sim-label">Anti-Incumbency Factor</div>
+          <input type="range" class="sim-slider" id="ai-factor" min="0" max="10" value="3" oninput="runSimulator()">
+          <div style="font-size:9px;color:var(--muted);margin-top:6px;">Current incumbency penalty: <span id="ai-val" style="color:var(--bone)">3%</span> against govt parties</div>
+        </div>
+        <div>
+          <div class="sim-label">INDIA Bloc Seat Coordination</div>
+          <input type="range" class="sim-slider" id="coord-factor" min="0" max="100" value="70" oninput="runSimulator()">
+          <div style="font-size:9px;color:var(--muted);margin-top:6px;">Seat adjustment efficiency: <span id="coord-val" style="color:var(--bone)">70%</span></div>
+        </div>
+      </div>
+      <div class="sim-results" id="sim-output"></div>
+      <div id="sim-verdict" style="margin-top:16px;padding:16px 20px;font-size:12px;color:var(--bone);line-height:1.85;background:rgba(255,92,0,.06);border-left:2px solid var(--saffron);"></div>
+    </div>
+
+    <!-- TOOL 3: STATE VOLATILITY -->
+    <div class="tool-wrapper">
+      <div class="sec-tag">Interactive Tool 3</div>
+      <div class="tool-title">Electoral Volatility Index — State Comparison</div>
+      <div class="tool-sub">Pedersen Index by state 2014–2024 · Hover bars for data · Higher = more volatile electorate</div>
+      <div style="display:flex;align-items:flex-end;gap:4px;height:120px;margin-bottom:8px;" id="vol-chart">
+      </div>
+      <div style="display:flex;gap:4px;" id="vol-labels"></div>
+      <div style="margin-top:16px;font-size:11px;color:var(--muted);line-height:1.8;">
+        <strong style="color:var(--bone)">Reading the Volatility Index:</strong> 
+        High Pedersen scores indicate 
+        <span class="jargon" data-def="Electoral dealignment: the weakening of traditional party loyalties, leading to increased vote switching. High Pedersen scores signal dealignment — voters no longer bound by stable partisan identities. India's high volatility reflects weak party institutionalisation and strong short-term performance voting.">dealignment</span> 
+        — voters are not bound by stable partisan attachments. Low scores indicate stable 
+        <span class="jargon" data-def="Party identification (party ID): stable psychological attachment to a party that structures vote choice over time. High party ID = low volatility. India's Yadav-SP and Jatav-BSP attachments represent the strongest party IDs in any Indian state.">party identification</span>. 
+        Bihar and Maharashtra's high volatility makes them swing states; Gujarat and Tamil Nadu's low volatility makes them structural strongholds for BJP and DMK respectively.
+      </div>
+    </div>
+  </div>
+
+  <footer><div>Strategy Lab · Prajña</div><div>Seat projections are modelled estimates, not predictions.</div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PSEPHOLOGY GLOSSARY
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-glossary">
+  <div style="padding:80px 52px 48px;background:var(--ink2);border-bottom:1px solid rgba(255,92,0,.1);">
+    <div class="eyebrow">Vocabulary of Power · Political Science + Sociology + Economics</div>
+    <div class="display">The<br><em>Psephologist's</em><br>Dictionary</div>
+    <p class="subtitle">Every term a top political consultant needs. Theories from Downs, Sartori, Lipset-Rokkan, Duverger, Dahl, Weber, Lijphart, Gramsci — applied to Indian electoral reality.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="gloss-grid">
+      <div class="gloss-card"><div class="gloss-term">Electoral Volatility</div><div class="gloss-origin">Pedersen 1979 · Comparative Politics</div><div class="gloss-def">Net percentage of votes switching between parties between elections. Calculated as sum of absolute changes in party vote shares divided by two. Scale: 0 (perfect stability) to 100 (total party system replacement).</div><div class="gloss-india">India's national average: ~18-22 (high). States range from Gujarat ~8 (low) to Bihar ~28 (very high). Higher than UK, Germany, USA but similar to new democracies in Eastern Europe.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Cleavage Theory</div><div class="gloss-origin">Lipset-Rokkan 1967 · Party Systems and Voter Alignments</div><div class="gloss-def">Political cleavages arise from historical conflicts and "freeze" into stable party systems. Four European cleavages: centre-periphery, state-church, land-industry, owner-worker. Each cleavage generates a distinctive party type.</div><div class="gloss-india">India's six primary cleavages: caste (OBC/Dalit/upper), religion (Hindu-Muslim), region (centre-state), language (Hindi belt vs South), tribe-nontribe, and class. Unlike Western democracies, class is the weakest cleavage — caste and religion dominate.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Dominant Party System</div><div class="gloss-origin">Sartori 1976 · Parties and Party Systems</div><div class="gloss-def">A party system where one party consistently wins large majorities in competitive elections. Distinguished from one-party states by the presence of genuine (if weak) opposition. Classic examples: Mexico's PRI, Sweden's Social Democrats, India's Congress.</div><div class="gloss-india">Congress dominated India 1952-1989. BJP approximated dominance 2014-2024. The key difference: Congress's dominance was based on a broad social coalition; BJP's was based on FPTP efficiency + anti-incumbency. BJP's dominance was structurally weaker — confirmed by 2024's coalition result.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Consociationalism</div><div class="gloss-origin">Lijphart 1969 · The Politics of Accommodation</div><div class="gloss-def">A system of elite power-sharing across social segments (religious, ethnic, regional) characterised by: grand coalition, mutual veto, proportionality, and segmental autonomy. Designed for deeply divided societies.</div><div class="gloss-india">Vajpayee's 24-party NDA (1999-2004) was India's closest approach to consociationalism. Regional parties had portfolios proportional to seats, mutual vetoes on Hindutva policies, and significant autonomy in their states. Largely responsible for NDA's stability.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Catch-All Party</div><div class="gloss-origin">Kirchheimer 1966 · The Transformation of Western Party Systems</div><div class="gloss-def">A party that abandons rigid class/ideological bases to appeal to the broadest possible electorate. Sacrifices ideological purity for electoral breadth. Relies on media personality, reduced ideology, and broad interest group coalitions rather than mass membership.</div><div class="gloss-india">INC 1947-89 was the paradigmatic catch-all party. Post-Indira, Congress became a personalised catch-all. BJP is attempting the transition from ideological (Hindutva) to catch-all — Modi's personality over RSS ideology is this transition in process.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Programmatic vs Clientelistic Politics</div><div class="gloss-origin">Kitschelt 2000 · Linkages Between Citizens and Politicians</div><div class="gloss-def">Programmatic: parties compete by offering universal policies (welfare, education, healthcare) to all citizens regardless of vote. Clientelistic: parties offer targeted private benefits (jobs, cash, contracts) to individual supporters in exchange for votes. Most parties mix both.</div><div class="gloss-india">India is shifting from clientelism (Congress's booth-level patronage) toward programmatic competition (MGNREGA, free ration, Ujjwala) driven by direct benefit transfers that reduce the need for intermediaries. Yet sub-national politics remains highly clientelistic — politician as welfare intermediary.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Median Voter Theorem</div><div class="gloss-origin">Downs 1957 · An Economic Theory of Democracy</div><div class="gloss-def">In a two-party system with single-peaked preferences, rational parties converge toward the median voter's position. Both parties will become ideologically similar (centrist) as they compete for the decisive middle voter. Assumes unidimensional policy space.</div><div class="gloss-india">Indian party competition violates Downs because: (1) Multi-party competition fragments the median; (2) Policy space is multi-dimensional (caste, religion, economy separately); (3) Identity voting means preferences are not single-peaked. Parties move toward identity group maximisation, not median voter.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Duverger's Law</div><div class="gloss-origin">Duverger 1951 · Political Parties</div><div class="gloss-def">FPTP electoral systems tend toward two-party competition through mechanical effects (third parties lose votes to seat disproportionality) and psychological effects (voters abandon hopeless parties). Generates two-party systems.</div><div class="gloss-india">India partially violates Duverger at national level (many parties) but follows it at constituency level — voters in most seats face effective two-party competition. The regional variation creates national multi-partism from local bipartism. Duverger operates sub-nationally but not nationally.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Subaltern Politics</div><div class="gloss-origin">Gramsci / Spivak / Ranajit Guha · Subaltern Studies</div><div class="gloss-def">Political mobilisation of socially subordinate groups (peasants, Dalits, women, colonised peoples) that operates outside and against hegemonic political structures. Subaltern politics challenges the narratives and institutions of dominant groups rather than seeking inclusion within them.</div><div class="gloss-india">BSP's Kanshi Ram operationalised subaltern politics: "power in your hands, not for votes." Ambedkar's constitution as a subaltern document. The 2024 Constitution narrative — "BJP will amend the Constitution to end reservations" — successfully activated subaltern political anxiety among Dalits and OBCs.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Competitive Authoritarianism</div><div class="gloss-origin">Levitsky & Way 2002 · Competitive Authoritarianism</div><div class="gloss-def">A hybrid regime where formal democratic institutions exist and incumbents are genuinely vulnerable to electoral defeat, but incumbents violate democratic rules to gain unfair advantages. Not dictatorship (elections are real), not liberal democracy (playing field is uneven).</div><div class="gloss-india">Increasingly applied to Modi's India: genuine elections (BJP did lose in 2024), but: opposition leaders arrested, ED/CBI instrumentalised, media ownership concentrated, electoral bonds quid pro quo, governors used to destabilise state govts. V-Dem Institute downgraded India from democracy to electoral autocracy.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Political Economy of Populism</div><div class="gloss-origin">Mudde-Kaltwasser · Populism: A Very Short Introduction</div><div class="gloss-def">Populism: a thin ideology positing society as divided between corrupt elite and virtuous people, demanding elite replacement by the people's true representative. Can be left (Chavez), right (Trump), agrarian (Eastern Europe). Not inherently anti-democratic, but tends toward majoritarianism.</div><div class="gloss-india">India has simultaneous left-populism (Kejriwal's AAP, Tejashwi's RJD) and right-populism (Modi's anti-elite nationalism). Modi's populism is unique: combining class resentment (elite = English-speaking Congress) with religious majoritarianism (Hindu = people, Muslim = threatening elite). A majoritarian populism with Hindu-national content.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Minimum Winning Coalition</div><div class="gloss-origin">Riker 1962 · The Theory of Political Coalitions</div><div class="gloss-def">The theory that rational politicians prefer the smallest coalition that can win (minimum winning) rather than oversized coalitions, because payoffs (offices, policies) are distributed among fewer members. Oversized coalitions waste payoffs on unnecessary partners.</div><div class="gloss-india">NDA 2024 (293 seats, majority 272) is a minimum winning coalition — BJP could theoretically shed TDP or JDU individually without losing majority, but not both simultaneously. This creates competing bilateral pivotality — both TDP and JDU have blackmail potential, but neither has a credible exit threat without destroying their own government participation.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Democratic Backsliding</div><div class="gloss-origin">Levitsky-Ziblatt 2018 · How Democracies Die</div><div class="gloss-def">The gradual erosion of democratic norms and institutions from within by elected leaders, as opposed to traditional coup. Characterised by: executive aggrandisement, attacks on horizontal accountability (courts, audit, media), polarisation, and norm violation that normalises further violations.</div><div class="gloss-india">Levitsky-Ziblatt's four indicators — rejection of democratic rules, denial of legitimacy of opponents, tolerance of political violence, willingness to curtail civil liberties — partially apply to BJP's governance style. India is not classifiable as a backslid democracy, but is on a trajectory that democratic health scholars flag.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Retrospective vs Prospective Voting</div><div class="gloss-origin">Fiorina 1981 · Retrospective Voting in American National Elections</div><div class="gloss-def">Retrospective: voters punish/reward incumbent for past performance. Prospective: voters choose based on future promises. Most voting is retrospective — simpler information demands. Economic voting theory (vote your wallet) is a form of retrospective voting.</div><div class="gloss-india">India shows strong retrospective voting — incumbents regularly voted out. Rajasthan's perfect pendulum, Congress's 2014 collapse, AAP's 2025 Delhi loss — all retrospective. But voters also vote prospectively on identity/aspirations: Modi 2014 was partly prospective (Gujarat model promise). 2024: retrospective on UP BJP performance on joblessness.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Hegemonic Stability Theory (adapted)</div><div class="gloss-origin">Gramsci · Prison Notebooks / Adapted by political scientists</div><div class="gloss-def">A hegemonic political bloc maintains dominance not just through coercion but through ideological consent — its worldview becomes "common sense" for most citizens, including those it exploits. Counter-hegemony requires building an alternative common sense.</div><div class="gloss-india">BJP has achieved partial hegemony: Hindu national identity as common sense (temple visits, cow protection, anti-conversion laws) normalised into governance. Congress/INDIA's Constitution/reservation counter-narrative is an attempt at counter-hegemony — building an alternative common sense around social justice. 2024 showed partial success.</div></div>
+
+      <div class="gloss-card"><div class="gloss-term">Electoral Realignment</div><div class="gloss-origin">Key 1955 · Critical Elections · Burnham 1970</div><div class="gloss-def">A durable shift in the composition of party coalitions, creating a new stable electoral order. Critical elections "realign" social groups to different parties in ways that persist across multiple election cycles. Contrasted with deviating elections (temporary) and converting elections (one party absorbs another's base).</div><div class="gloss-india">1989-91 was India's most complete electoral realignment: OBC vote from Congress to SP/RJD/JDU (Mandal realignment); upper-caste vote to BJP (Mandir realignment); Dalit vote to BSP. The 2014 BJP wave was a converting election (BJP captured OBC vote without realigning party system). 2024 may represent a partial realignment back.</div></div>
+    </div>
+  </div>
+  <footer><div>Psephology Dictionary · Prajña</div><div>Academic sources cited per term · Applied to Indian electoral context</div></footer>
+</div>
+
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+/* ── CURSOR ── */
+const cur=document.getElementById('cur'), cur2=document.getElementById('cur2');
+let mx=0,my=0,mx2=0,my2=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animCursor(){
+  mx2+=(mx-mx2)*.15; my2+=(my-my2)*.15;
+  cur.style.transform=`translate(${mx-6}px,${my-6}px)`;
+  cur2.style.transform=`translate(${mx2-16}px,${my2-16}px)`;
+  requestAnimationFrame(animCursor);
+})();
+
+/* ── PAGE NAVIGATION ── */
+const PAGES=['home','ge','parties','states','caste','eras','tools','glossary'];
+const NL_MAP={home:'nl-home',ge:'nl-ge',parties:'nl-parties',states:'nl-states',caste:'nl-caste',eras:'nl-eras',tools:'nl-tools',glossary:'nl-glossary'};
+function goPage(id,e){
+  if(e)e.preventDefault();
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.remove('active');
+    const nl=document.getElementById(NL_MAP[p]);
+    if(nl)nl.classList.remove('active');
+  });
+  document.getElementById('page-'+id).classList.add('active');
+  const nl=document.getElementById(NL_MAP[id]);
+  if(nl)nl.classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='tools')initTools();
+  return false;
+}
+document.querySelectorAll('.nav-list a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+document.getElementById('nl-home').classList.add('active');
+
+/* ── EXPANDABLE ── */
+function toggleExp(id){
+  const bd=document.getElementById('bd-'+id), tog=document.getElementById('tog-'+id);
+  const open=bd.classList.contains('open');
+  bd.classList.toggle('open',!open);
+  tog.textContent=open?'+':'−';
+  tog.style.transform=open?'':'rotate(45deg)';
+}
+
+/* ── STATE TABS ── */
+function showState(id,el){
+  document.querySelectorAll('.state-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  const p=document.getElementById('sp-'+id);
+  if(p)p.classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+/* ── ERA TABS ── */
+function showEra(id,el){
+  document.querySelectorAll('.era-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.etab').forEach(b=>b.classList.remove('active'));
+  const p=document.getElementById('era-'+id);
+  if(p)p.classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+/* ── PM MATRIX ── */
+const pmData=[
+  {name:'Nehru',party:'INC',instit:9,econ:7,sec:6,welfare:6,fed:8,longevity:10},
+  {name:'Shastri',party:'INC',instit:8,econ:7,sec:9,welfare:7,fed:7,longevity:2},
+  {name:'Indira',party:'INC',instit:3,econ:6,sec:10,welfare:7,fed:4,longevity:9},
+  {name:'Rajiv',party:'INC',instit:6,econ:7,sec:5,welfare:5,fed:6,longevity:5},
+  {name:'Rao',party:'INC',instit:7,econ:10,sec:7,welfare:5,fed:6,longevity:5},
+  {name:'Vajpayee',party:'BJP',instit:8,econ:8,sec:9,welfare:6,fed:8,longevity:6},
+  {name:'Manmohan',party:'INC',instit:7,econ:8,sec:7,welfare:9,fed:7,longevity:10},
+  {name:'Modi',party:'BJP',instit:4,econ:7,sec:9,welfare:8,fed:3,longevity:10},
+];
+const dims=['instit','econ','sec','welfare','fed','longevity'];
+const dimLabels=['Institutions','Economy','Security','Welfare','Federalism','Longevity'];
+function makeDots(score){
+  const d=document.createElement('div'); d.className='pm-dot-row';
+  for(let i=0;i<10;i++){
+    const dot=document.createElement('div'); dot.className='pm-dot';
+    dot.style.background=i<score?(score>=8?'#FF5C00':score>=6?'#FF9800':'#607D8B'):'rgba(255,255,255,.08)';
+    d.appendChild(dot);
+  }
+  return d;
+}
+const matrix=document.getElementById('pm-matrix');
+if(matrix){
+  const hdr=document.createElement('div'); hdr.className='pm-row';
+  const nameHdr=document.createElement('div'); nameHdr.className='pm-name'; nameHdr.style.fontFamily='var(--mono)'; nameHdr.style.fontSize='9px'; nameHdr.style.color='var(--saffron)'; nameHdr.textContent='PM';
+  hdr.appendChild(nameHdr);
+  dims.forEach((d,i)=>{
+    const c=document.createElement('div'); c.className='pm-score';
+    c.innerHTML=`<div class="pm-dim">${dimLabels[i]}</div>`;
+    hdr.appendChild(c);
+  });
+  matrix.appendChild(hdr);
+  pmData.forEach(pm=>{
+    const row=document.createElement('div'); row.className='pm-row';
+    const name=document.createElement('div'); name.className='pm-name';
+    name.innerHTML=`<div><div style="font-size:14px;font-weight:600">${pm.name}</div><div style="font-size:9px;color:var(--muted);letter-spacing:1px">${pm.party}</div></div>`;
+    row.appendChild(name);
+    dims.forEach(d=>{
+      const c=document.createElement('div'); c.className='pm-score';
+      c.appendChild(makeDots(pm[d]));
+      row.appendChild(c);
+    });
+    matrix.appendChild(row);
+  });
+}
+
+/* ── STAB STYLE ── */
+document.querySelectorAll('.stab').forEach(el=>{
+  el.style.cssText='font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 14px;background:var(--ink2);color:var(--muted);cursor:none;transition:all .25s;border:none;';
+});
+
+/* ── TOOLS ── */
+let toolsInit=false;
+function initTools(){
+  if(toolsInit)return; toolsInit=true;
+  initCoalitionBuilder();
+  runSimulator();
+  initVolatilityChart();
+}
+
+/* COALITION BUILDER */
+const parties2024=[
+  {name:'BJP',seats:240,color:'#FF5C00'},{name:'INC',seats:99,color:'#00A651'},
+  {name:'SP',seats:37,color:'#E53935'},{name:'TMC',seats:29,color:'#0288D1'},
+  {name:'TDP',seats:16,color:'#4CAF50'},{name:'JDU',seats:12,color:'#2196F3'},
+  {name:'DMK',seats:22,color:'#CC0000'},{name:'SS(Shinde)',seats:7,color:'#FF6F00'},
+  {name:'NCP(Ajit)',seats:4,color:'#FF9800'},{name:'SS(UDBT)',seats:9,color:'#FF5722'},
+  {name:'NCP(SP)',seats:8,color:'#FFB300'},{name:'CPI(M)',seats:4,color:'#B71C1C'},
+  {name:'CPI',seats:2,color:'#D32F2F'},{name:'AAP',seats:3,color:'#0082C8'},
+  {name:'JMM',seats:3,color:'#388E3C'},{name:'RJD',seats:4,color:'#F57F17'},
+  {name:'IUML',seats:3,color:'#00897B'},{name:'TRS/BRS',seats:9,color:'#AD1457'},
+  {name:'LJP(R)',seats:5,color:'#FF5C00'},{name:'YSRCP',seats:4,color:'#1976D2'},
+  {name:'BJD',seats:0,color:'#607D8B'},{name:'Others',seats:20,color:'#9E9E9E'},
+];
+const partyState={};
+parties2024.forEach(p=>{partyState[p.name]='none';});
+
+function initCoalitionBuilder(){
+  const grid=document.getElementById('coalition-parties');
+  if(!grid||grid.children.length>0)return;
+  parties2024.forEach(p=>{
+    const chip=document.createElement('div');
+    chip.className='party-chip';
+    chip.id='chip-'+p.name.replace(/[^a-z0-9]/gi,'');
+    chip.innerHTML=`<div class="chip-dot" style="background:${p.color}"></div><div class="chip-name">${p.name}</div><div class="chip-seats">${p.seats}</div>`;
+    chip.onclick=()=>cycleParty(p.name, chip);
+    grid.appendChild(chip);
+  });
+}
+
+function cycleParty(name, el){
+  const states=['none','nda','india','third'];
+  const cur=partyState[name];
+  const next=states[(states.indexOf(cur)+1)%states.length];
+  partyState[name]=next;
+  el.className='party-chip '+(next==='nda'?'nda':next==='india'?'india':next==='third'?'third':'');
+  updateCoalitionScore();
+}
+
+function updateCoalitionScore(){
+  let nda=0,ind=0;
+  parties2024.forEach(p=>{
+    if(partyState[p.name]==='nda')nda+=p.seats;
+    if(partyState[p.name]==='india')ind+=p.seats;
+  });
+  document.getElementById('nda-count').textContent=nda;
+  document.getElementById('ind-count').textContent=ind;
+  document.getElementById('nda-bar').style.width=Math.min(nda/543*100,100)+'%';
+  document.getElementById('ind-bar').style.width=Math.min(ind/543*100,100)+'%';
+  const v=document.getElementById('coalition-verdict');
+  v.style.display='block';
+  if(nda>=272){v.innerHTML=`<strong style="color:#FF5C00">NDA has a majority (${nda}/543).</strong> Surplus of ${nda-272} seats. ${nda>=300?'Comfortable majority — single-party dominant governance possible.':'Slim majority — every partner has veto power. Minimum winning coalition dynamics apply.'}`;}
+  else if(ind>=272){v.innerHTML=`<strong style="color:#00A651">INDIA bloc has a majority (${ind}/543).</strong> Surplus of ${ind-272}. Coalition management critical.`;}
+  else{v.innerHTML=`<strong style="color:var(--bone)">No coalition has majority yet.</strong> NDA: ${nda} | INDIA: ${ind} | Unassigned: ${543-nda-ind}. Keep building or explore Third Front support.`;}
+}
+
+/* SEAT SIMULATOR */
+function runSimulator(){
+  const bjpSwing=parseInt(document.getElementById('bjp-swing').value);
+  const incSwing=parseInt(document.getElementById('inc-swing').value);
+  const ai=parseInt(document.getElementById('ai-factor').value);
+  const coord=parseInt(document.getElementById('coord-factor').value);
+
+  document.getElementById('bjp-swing-val').textContent=(bjpSwing>=0?'+':'')+bjpSwing+'%';
+  document.getElementById('inc-swing-val').textContent=(incSwing>=0?'+':'')+incSwing+'%';
+  document.getElementById('ai-val').textContent=ai+'%';
+  document.getElementById('coord-val').textContent=coord+'%';
+
+  const bjpBase=36.6, incBase=21.2;
+  const bjpProj=bjpBase+bjpSwing-ai;
+  const incProj=incBase+incSwing;
+
+  document.getElementById('bjp-proj-pct').textContent=bjpProj.toFixed(1)+'%';
+  document.getElementById('inc-proj-pct').textContent=incProj.toFixed(1)+'%';
+
+  // Rough seat projection using vote-to-seat elasticity
+  const coordBonus=coord/100;
+  const bjpSeats=Math.round(240+(bjpSwing-ai)*8.5);
+  const incSeats=Math.round(99+incSwing*6+(coord-70)/10*5);
+  const spSeats=Math.round(37+(coord-70)/20*4);
+  const ndaSeats=Math.min(Math.max(bjpSeats+28,bjpSeats),320);
+  const indiaSeats=Math.min(Math.max(incSeats+134,incSeats),280);
+
+  const out=document.getElementById('sim-output');
+  out.innerHTML=`
+    <div class="sim-r"><div class="sim-rnum" style="color:#FF5C00">${Math.max(150,Math.min(320,bjpSeats))}</div><div class="sim-rlbl">BJP Projected</div></div>
+    <div class="sim-r"><div class="sim-rnum" style="color:#00A651">${Math.max(60,Math.min(180,incSeats))}</div><div class="sim-rlbl">INC Projected</div></div>
+    <div class="sim-r"><div class="sim-rnum" style="color:#FF5C00">${Math.max(220,Math.min(350,ndaSeats))}</div><div class="sim-rlbl">NDA Total</div></div>
+    <div class="sim-r"><div class="sim-rnum" style="color:#00A651">${Math.max(150,Math.min(300,indiaSeats))}</div><div class="sim-rlbl">INDIA Total</div></div>
+  `;
+
+  const verd=document.getElementById('sim-verdict');
+  const ndaP=Math.max(220,Math.min(350,ndaSeats));
+  if(ndaP>=272)verd.innerHTML=`<strong style="color:#FF5C00">BJP-led NDA retains power</strong> with ${ndaP} projected seats. ${bjpSwing<=0?'<strong>Caution:</strong> BJP vote share stagnation — NDA majority depends heavily on allied parties\' seat-adjustment discipline.':'BJP vote growth provides a more stable majority.'}`;
+  else verd.innerHTML=`<strong style="color:#00A651">INDIA bloc competitive scenario.</strong> NDA at ${ndaP} — below majority threshold of 272. Coalition negotiations would be decisive. Third Front parties become king-makers.`;
+}
+
+/* VOLATILITY CHART */
+const volData=[
+  {state:'GJ',val:8,tip:'Gujarat: 8 — BJP fortress, lowest volatility in India'},
+  {state:'TN',val:10,tip:'Tamil Nadu: 10 — Dravidian duopoly, stable alternation'},
+  {state:'KL',val:12,tip:'Kerala: 12 — LDF/UDF pendulum, stable but predictable'},
+  {state:'KA',val:16,tip:'Karnataka: 16 — Three-party competition, moderate volatility'},
+  {state:'RAJ',val:18,tip:'Rajasthan: 18 — Perfect pendulum, high regularity'},
+  {state:'HR',val:20,tip:'Haryana: 20 — Jat swing community drives volatility'},
+  {state:'UP',val:22,tip:'UP: 22 — Caste arithmetic makes for high volatility'},
+  {state:'WB',val:19,tip:'West Bengal: 19 — BJP entry created new volatility'},
+  {state:'MH',val:24,tip:'Maharashtra: 24 — Split parties create maximum uncertainty'},
+  {state:'BH',val:26,tip:'Bihar: 26 — Most volatile major state. Alliance switching + Nitish factor'},
+  {state:'DEL',val:21,tip:'Delhi: 21 — AAP entry/exit created extreme swing'},
+  {state:'PB',val:23,tip:'Punjab: 23 — Farm law anger + AAP entry'},
+];
+function initVolatilityChart(){
+  const chart=document.getElementById('vol-chart');
+  const labels=document.getElementById('vol-labels');
+  if(!chart||chart.children.length>0)return;
+  const max=Math.max(...volData.map(d=>d.val));
+  volData.forEach(d=>{
+    const bar=document.createElement('div');
+    bar.className='vol-bar';
+    bar.dataset.tip=d.tip;
+    bar.style.height='0px';
+    bar.style.background=d.val>20?'#FF5C00':d.val>15?'#FF9800':'rgba(255,92,0,.4)';
+    bar.title=d.tip;
+    chart.appendChild(bar);
+    const lbl=document.createElement('div');
+    lbl.className='vol-year';
+    lbl.textContent=d.state;
+    lbl.style.flex='1';
+    lbl.style.fontSize='8px';
+    lbl.style.color='var(--muted)';
+    lbl.style.textAlign='center';
+    labels.appendChild(lbl);
+    setTimeout(()=>{bar.style.height=(d.val/max*110)+'px';},200);
+  });
+}
+</script>
+</body>
+</html>
